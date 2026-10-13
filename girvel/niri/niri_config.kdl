@@ -8,6 +8,7 @@ spawn-sh-at-startup "awww img  ~/Pictures/wallpapers/bastion.png"
 spawn-sh-at-startup "sleep 1; /home/girvel/.local/bin/awww-paperd 2>&1 >/tmp/paperd.log"
 spawn-sh-at-startup "blueman-applet"
 spawn-sh-at-startup "sleep 2; waybar"
+spawn-sh-at-startup "for f in ~/.config/startup.d/*; do [ -x \"$f\" ] && \"$f\"; done"
 
 xwayland-satellite {
     

@@ -205,6 +205,7 @@ application/x-extension-shtml=firefox.desktop
 application/xhtml+xml=firefox.desktop
 application/x-extension-xhtml=firefox.desktop
 application/x-extension-xht=firefox.desktop
+x-scheme-handler/discord-1282966796533501953=discord-1282966796533501953.desktop
 
 [Added Associations]
 x-scheme-handler/http=firefox.desktop;
