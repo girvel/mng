@@ -21,11 +21,17 @@ label.module, #window {
 #bluetooth:hover,
 #cpu:hover,
 #memory:hover,
-#custom-power:hover {
+#custom-power:hover,
+#custom-sotavpn:hover,
+#language:hover {
   background-color: #fcba03;
   color: #222222;
 }
 
 #custom-power {
   margin-right: 10px;
+}
+
+#custom-sotavpn {
+  padding-left: 10px;
 }
