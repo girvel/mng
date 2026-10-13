@@ -28,9 +28,9 @@
         "format": " {} ",
     },
     "niri/language": {
-        "format-en": "🇬🇧",
-        "format-ru": "🇷🇺",
-        "on-click": "ghostty",
+        "format-en": "🇬🇧 EN",
+        "format-ru": "🇷🇺 RU",
+        "on-click": "niri msg action switch-layout next"
     },
     // "mpd": {
     //     "format": "{stateIcon} {consumeIcon}{randomIcon}{repeatIcon}{singleIcon}{artist} - {album} - {title} ({elapsedTime:%M:%S}/{totalTime:%M:%S}) ⸨{songPosition}|{queueLength}⸩ {volume}% ",
@@ -118,7 +118,7 @@
             "car": " ",
             "default": [" ", " ", " "]
         },
-        "on-click": "pavucontrol"
+        "on-click": "pavucontrol -t 3"
     },
     // "custom/media": {
     //     "format": "{icon} {text}",
