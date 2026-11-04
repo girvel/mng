@@ -1,0 +1,39 @@
+#!/usr/bin/env lua
+local read_run = function(command, ...)
+  if select("#", ...) > 0 then
+    command = string.format(command, ...)
+  end
+
+  local f = assert(io.popen(command, "r"))
+  local result = f:read("*a")
+  local _, _, code = f:close()
+  if result:sub(-1, -1) == "\n" then
+    result = result:sub(1, -2)
+  end
+  return result, code
+end
+
+local icons = {
+  normal = {[0] = "󰂎", "󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"},
+  charging = {[0] = "󰢟", "󰢜", "󰂆", "󰂇", "󰂈", "󰢝", "󰂉", "󰢞", "󰂊", "󰂋", "󰂅"},
+}
+
+local battery do
+  local raw = read_run("acpi")
+
+  local percent = tonumber(raw:match("(%S+)%%"))
+  local i = math.floor(percent / 10)
+  if raw:match(": Charging") or raw:match(": Not charging") then
+    battery = icons.charging[i]
+  else
+    battery = icons.normal[i]
+  end
+  battery = percent.."% "..battery
+
+  local remaining = raw:match("(%S+) remaining")
+  if remaining then
+    battery = "("..remaining.." remains) "..battery
+  end
+end
+local date = read_run("date +'%Y-%m-%d %X'")
+print(battery.."    "..date)
