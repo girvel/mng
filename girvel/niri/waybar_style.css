@@ -23,7 +23,8 @@ label.module, #window {
 #memory:hover,
 #custom-power:hover,
 #custom-sotavpn:hover,
-#language:hover {
+#language:hover,
+#custom-gpu-usage:hover {
   background-color: #fcba03;
   color: #222222;
 }

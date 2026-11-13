@@ -13,6 +13,7 @@
     ],
     "modules-right": [
         "custom/sotavpn",
+        "custom/gpu-usage",
         "cpu",
         "memory",
         "temperature",
@@ -149,8 +150,19 @@
         "on-click": "blueman-manager",
     },
     "custom/sotavpn": {
-        "exec": "ps aux | grep 'sota-daemon/sing-box' | grep -v grep >/dev/null && echo '󰦝 ' || echo '󰦞 '",
+        "exec": "pgrep -f '[s]ota-daemon/sing-box' >/dev/null && echo '󰦝 ' || echo '󰦞 '",
+        // [s] trick is to prevent matching with itself
         "interval": 0.1,
         "on-click": "sotavpn"
-    }
+    },
+    "custom/gpu-usage": {
+        "format": "{} {icon}",
+        "exec": "gpu-usage-waybar",
+        "return-type": "json",
+        "format-icons": "󰨇 ",
+        "on-click": "ghostty --confirm-close-surface=false -e nvtop",
+        "tooltip-format": "{}",
+        "tooltip": true,
+        "escape": true
+    },
 }
