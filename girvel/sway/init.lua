@@ -11,5 +11,8 @@ mng.package [[
 mng.service_on("dbus", "polkitd")
 
 mng.as_user("girvel", function()
+  mng.symlink("~/.config/alacritty/alacritty.toml", "./alacritty.toml")
   mng.symlink("~/.config/sway/config", "./config")
+  mng.symlink("~/Pictures/wallpapers", "./wallpapers")
+  mng.binary("./bar_status")
 end)
