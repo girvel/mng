@@ -6,9 +6,10 @@ mng.package [[
   pipewire wireplumber alsa-utils pavucontrol
   fuzzel wl-clipboard
   ttf-ubuntu-font-family dejavu-fonts-ttf
+  acpi alacritty grub usbmuxd transmission lua53 love xorg-fonts gcc mesa
 ]]
 
-mng.service_on("dbus", "polkitd")
+mng.service_on("dbus", "polkitd", "udevd", "usbmuxd", "elogind")
 
 -- Fix keyd collision --
 mng.file("/opt/keyd_fix/restart", "sv restart keyd", "770")
