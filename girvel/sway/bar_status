@@ -13,6 +13,13 @@ local read_run = function(command, ...)
   return result, code
 end
 
+local read = function(path)
+  local f = assert(io.open(path, "r"))
+  local result = f:read("*a")
+  f:close()
+  return result
+end
+
 local icons = {
   normal = {[0] = "󰂎", "󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"},
   charging = {[0] = "󰢟", "󰢜", "󰂆", "󰂇", "󰂈", "󰢝", "󰂉", "󰢞", "󰂊", "󰂋", "󰂅"},
@@ -35,5 +42,14 @@ local battery do
     battery = "("..remaining.." remains) "..battery
   end
 end
+
 local date = read_run("date +'%Y-%m-%d %X'")
-print(battery.."    "..date)
+
+local ram do
+  local raw = read("/proc/meminfo")
+  local total_kb = tonumber(raw:match("MemTotal:%s*(%d+)"))
+  local available_kb = tonumber(raw:match("MemAvailable:%s*(%d+)"))
+  ram = ("%.1f/%.1f GB"):format((total_kb - available_kb) / 1024 / 1024, total_kb / 1024 / 1024)
+end
+
+print(ram.."    "..battery.."    "..date)
