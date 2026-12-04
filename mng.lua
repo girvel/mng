@@ -613,7 +613,7 @@ mng.module = function(folder_path, cannot_fail)
       folder_path,
       err or "(no message provided)"
     ))
-    if cannot_fail then
+    if not cannot_fail then
       os.exit(1)
     end
   end
