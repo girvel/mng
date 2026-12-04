@@ -644,13 +644,39 @@ mng.cmd = function(command, ...)
   end
 end
 
+--- Runs a command silently, returns stdout
+---
+--- Formats like a string.format; runs using shell; considers the current user
+--- @param command string
+--- @return string
+mng.cmd_read = function(command, ...)
+  command = cmd_fmt(command, ...)
+  if mng.cli_args.verbose then
+    print("[CMD] "..command)
+  end
+  local f = assert(io.popen(command, "r"))
+  local result = f:read("*a")
+  local _, _, code = f:close()
+  if code ~= 0 then
+    error("Command \""..command.."\" exited with code "..code)
+  end
+  if result:sub(-1, -1) == "\n" then
+    result = result:sub(1, -2)
+  end
+  if mng.cli_args.verbose then
+    print(("[RES] %q"):format(result))
+    print("[RET] "..code)
+  end
+  return result
+end
+
 --- Runs a command silently, returns stdout and exit code
 ---
 --- Formats like a string.format; runs using shell; considers the current user
 --- @param command string
 --- @return string
 --- @return integer?
-mng.cmd_read = function(command, ...)
+mng.cmd_read_may_fail = function(command, ...)
   command = cmd_fmt(command, ...)
   if mng.cli_args.verbose then
     print("[CMD] "..command)
