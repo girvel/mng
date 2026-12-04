@@ -3,7 +3,7 @@ local mng = require("mng")
 
 
 mng.package [[
-  dbus elogind niri fuzzel Waybar wl-clipboard pipewire wireplumber pavucontrol alsa-pipewire
+  dbus elogind niri Waybar wl-clipboard pipewire wireplumber pavucontrol alsa-pipewire
   alsa-utils xclip xwayland-satellite bluez blueman libspa-bluetooth qdirstat xdg-utils font-awesome
   Thunar thunar-archive-plugin tumbler ffmpegthumbnailer gedit awww
   xdg-desktop-portal xdg-desktop-portal-gnome xdg-desktop-portal-gtk xdg-desktop-portal-wlr
@@ -47,11 +47,9 @@ mng.as_user("girvel", function()
   mng.symlink("~/.config/niri/config.kdl", "./niri_config.kdl")
   mng.symlink("~/.config/waybar/config.jsonc", "./waybar_config.jsonc")
   mng.symlink("~/.config/waybar/style.css", "./waybar_style.css")
-  mng.symlink("~/.config/fuzzel/fuzzel.ini", "./fuzzel_config.ini")
   mng.symlink("~/.config/pulse/client.conf", "./pulse_config_client.conf")
   mng.symlink("~/.config/xdg-terminals.list", "./xdg-terminals.list")
   mng.symlink("~/.local/bin/fallen_layout.sh", "./fallen_layout.sh")
-  mng.symlink("~/.local/bin/power.lua", "./power.lua")
   mng.symlink("~/.config/mimeapps.list", "./mimeapps.list")
   mng.file("~/.config/xfce4/helpers.rc", "TerminalEmulator=ghostty")
 

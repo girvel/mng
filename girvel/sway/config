@@ -74,6 +74,7 @@ input type:keyboard {
     bindsym $mod+q kill
     bindsym $mod+b exec firefox
     bindsym $mod+d exec $menu
+    bindsym Ctrl+Alt+Delete exec power.lua
 
     # Drag floating windows by holding down $mod and left mouse button.
     # Resize them with right mouse button + $mod.

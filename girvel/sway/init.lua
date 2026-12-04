@@ -3,8 +3,7 @@ local mng = require("mng")
 mng.package [[
   dbus elogind polkit
   sway xwayland-satellite
-  pipewire wireplumber alsa-utils pavucontrol
-  fuzzel wl-clipboard
+  pipewire wireplumber alsa-utils pavucontrol wl-clipboard
   ttf-ubuntu-font-family dejavu-fonts-ttf
   acpi alacritty grub usbmuxd transmission lua53 love xorg-fonts gcc mesa
 ]]
