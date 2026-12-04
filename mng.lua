@@ -76,6 +76,7 @@ mng.start = function(...)
     ),
     no_sync = cli.flag(args, "-S --no-sync", "Do not sync with remote repository"),
     verbose = cli.flag(args, "-v --verbose", nil),
+    offline = cli.flag(args, "-o --offline", "Do not use network"),
   }
 
   if mng.cli_args.module and mng.cli_args.clean then
@@ -375,7 +376,8 @@ mng.git_repo = function(destination, url, update)
   was_updated = true
 
   ::update::
-  if update then  -- TODO hide update behind something like --light (or new --update thing)
+  if update and not mng.cli_args.offline then
+    -- TODO hide update behind something like --light (or new --update thing)?
     mng.dir_in(destination, function()
       local output
 
@@ -730,6 +732,11 @@ end
 
 --- @param pkg string
 mng.package_install = function(pkg)
+  if mng.cli_args.offline then
+    print("Skipping "..pkg)
+    return
+  end
+
   if not xbps_synced and not mng.cli_args.no_sync then
     xbps_synced = true
     mng.cmd("xbps-install -S")
@@ -879,6 +886,7 @@ end
 --- @field module string?
 --- @field verbose boolean
 --- @field no_sync boolean
+--- @field offline boolean
 --- @type cli_args
 mng.cli_args = nil
 
