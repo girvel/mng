@@ -66,4 +66,10 @@ mng.as_user("girvel", function()
   gnome.gsettings("org.gnome.gedit.preferences.editor", "use-default-font", "true")
   gnome.gsettings("org.gnome.gedit.preferences.editor", "tabs-size", "4")
   gnome.gsettings("org.gnome.gedit.preferences.editor", "insert-spaces", "true")
+
+  -- № -> # --
+  mng.symlink("~/.config/xkb/symbols/ru_custom", "./xkb_ru_custom")
+
+  mng.dir("~/.local/state/niri")
+  mng.dir("~/.local/state/waybar")
 end)

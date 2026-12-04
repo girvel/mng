@@ -1,3 +1,39 @@
+## Queue
+
+- [ ] One zshrc, different profiles
+- [ ] Remap № to #
+- [ ] Maybe the root should own the folder & the repo => sudoers being a symlink?
+- [ ] Functionality
+    - [ ] mng.fstab & maybe mng.fstab_symlink?
+    - [ ] mng.group & mng.group_user
+    - [ ] modules change directory
+- [ ] Bugs !!!!
+    - [ ] Clipboard does not work if the source window is closed
+- [ ] Shortcuts for thunar, firefox
+- [x] Grub fix -> mng
+- [x] poweroff, reboot buttons
+- [ ] Display manager (probably ly)
+- [ ] nvim-ghostty.desktop
+- [ ] https://github.com/PolpOnline/gpu-usage-waybar
+- [ ] Custom loading screen
+- [ ] Normal multi-bg instead of paperd
+- Fixes:
+    - [ ] nvim monokai theme is broken
+
+## Later
+
+- [ ] Wi-Fi GUI
+- [ ] Allow double click/enter to select a file in a dialog
+- [ ] Display load of the most used CPU core
+- [ ] Mail app
+
+## Done
+
+- Apps:
+    - [x] autoproxy
+- [x] FIX VLC!!
+- [x] Theme for Win+D launcher
+
 ## Before publishing
 
 - [x] Write a README
@@ -15,34 +51,8 @@
     - [ ] Review w/ AI
     - [ ] TODOs
 
-## Queue
+## Old ones
 
-- [ ] Remap № to #
-- [ ] Maybe the root should own the folder & the repo => sudoers being a symlink?
-- [ ] Functionality
-    - [ ] mng.fstab & maybe mng.fstab_symlink?
-    - [ ] mng.group & mng.group_user
-    - [ ] modules change directory
-- [ ] Bugs !!!!
-    - [ ] Clipboard does not work if the source window is closed
-    - [ ] FIX VLC!!
-- [ ] Shortcuts for thunar, firefox
-- [ ] Allow double click/enter to select a file in a dialog
-- [ ] Display load of the most used CPU core
-- [x] Grub fix -> mng
-- [ ] Wi-Fi GUI
-- [x] poweroff, reboot buttons
-- [ ] Mail app
-- [ ] Display manager (probably ly)
-- [ ] nvim-ghostty.desktop
-- [ ] Theme for Win+D launcher
-- [ ] https://github.com/PolpOnline/gpu-usage-waybar
-- [ ] Custom loading screen
-- [ ] Normal multi-bg instead of paperd
-- Fixes:
-    - [ ] nvim monokai theme is broken
-- Apps:
-    - [ ] autoproxy
 - [x] --module to rebuild only a single module; incompatible with --clean
 - [x] --heavy (or --light) -- client-side flag to further hide heavy computations
 - [x] Load bg faster
