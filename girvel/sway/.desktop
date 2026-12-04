@@ -1,0 +1,8 @@
+#!/usr/bin/env zsh
+
+if [ -z "$DISPLAY" ] && [ "$XDG_VTNR" -eq 1 ]; then
+    sudo /opt/keyd_fix/restart  # prevent keyd race condition (a hack)
+    export XDG_SESSION_TYPE=wayland
+    export XDG_CURRENT_DESKTOP=sway
+    exec zsh -c 'dbus-run-session sway 2>&1 | tee -a ~/.local/state/sway/$(date +%Y-%m-%d_%H-%M-%S).log'
+fi

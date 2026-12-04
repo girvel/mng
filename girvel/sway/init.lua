@@ -10,7 +10,13 @@ mng.package [[
 
 mng.service_on("dbus", "polkitd")
 
+-- Fix keyd collision --
+mng.file("/opt/keyd_fix/restart", "sv restart keyd", "770")
+mng.file("/etc/sudoers.d/keyd_fix", "girvel ALL=(root) NOPASSWD: /opt/keyd_fix/restart")
+
 mng.as_user("girvel", function()
+  mng.symlink("~/.desktop", "./.desktop")
+  mng.symlink("~/.zprofile", "./.zprofile")
   mng.symlink("~/.config/alacritty/alacritty.toml", "./alacritty.toml")
   mng.symlink("~/.config/sway/config", "./config")
   mng.symlink("~/Pictures/wallpapers", "./wallpapers")

@@ -36,11 +36,7 @@ mng.as_user("girvel", function()
     ".gitconfig",
   })
 
-  if mng.hostname_get() == "gjoll" then
-    mng.symlink("~/.zshrc", "./.zshrc-typewriter")
-  else
-    mng.symlink("~/.zshrc", "./.zshrc")
-  end
+  mng.symlink("~/.zshrc", "./.zshrc")
 
   mng.symlink("~/.config/htop/htoprc", "./htoprc")
   mng.symlink("~/.local/bin/Rebuild", "./Rebuild")

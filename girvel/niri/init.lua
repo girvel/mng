@@ -43,6 +43,7 @@ end)
 
 mng.as_user("girvel", function()
   mng.symlink("~/.desktop", "./.desktop")
+  mng.symlink("~/.zprofile", "./.zprofile")
   mng.symlink("~/.config/niri/config.kdl", "./niri_config.kdl")
   mng.symlink("~/.config/waybar/config.jsonc", "./waybar_config.jsonc")
   mng.symlink("~/.config/waybar/style.css", "./waybar_style.css")

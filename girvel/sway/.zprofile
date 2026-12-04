@@ -1,5 +1,5 @@
 export EDITOR="nvim"
 export WORKSHOP="$HOME/workshop"
-source $HOME/.config/zsh/config.zsh
+export TERMINAL="alacritty"
 export TYPEWRITER=1
 export PATH=$PATH:"$HOME/.local/bin/"
