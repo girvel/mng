@@ -1,4 +1,6 @@
-#!/usr/bin/env lua
+#!/usr/bin/env luajit
+local ffi = require("ffi")
+
 local read_run = function(command, ...)
   if select("#", ...) > 0 then
     command = string.format(command, ...)
@@ -52,4 +54,26 @@ local ram do
   ram = ("%.1f/%.1f GB"):format((total_kb - available_kb) / 1024 / 1024, total_kb / 1024 / 1024)
 end
 
-print(ram.."    "..battery.."    "..date)
+local cpu do
+  local read_cpu_times = function()
+    local raw = read("/proc/stat")
+    local user, nice, system, idle, iowait, irq, softirq, steal
+      = raw:match("cpu%s+(%d+) (%d+) (%d+) (%d+) (%d+) (%d+) (%d+) (%d+)")
+    local inactive = idle + iowait
+    local active = user + nice + system + irq + softirq + steal
+    local total = active + inactive
+    return active, total
+  end
+
+  ffi.cdef [[
+    int usleep(unsigned int usec);
+  ]]
+
+  prev_active, prev_total = read_cpu_times()
+  ffi.C.usleep(1000000)
+  next_active, next_total = read_cpu_times()
+  local usage = (next_active - prev_active) / (next_total - prev_total)
+  cpu = ("%.3f"):format(usage)
+end
+
+print(table.concat({cpu, ram, battery, date}, "    "))
