@@ -57,23 +57,37 @@ end
 local cpu do
   local read_cpu_times = function()
     local raw = read("/proc/stat")
-    local user, nice, system, idle, iowait, irq, softirq, steal
-      = raw:match("cpu%s+(%d+) (%d+) (%d+) (%d+) (%d+) (%d+) (%d+) (%d+)")
-    local inactive = idle + iowait
-    local active = user + nice + system + irq + softirq + steal
-    local total = active + inactive
-    return active, total
+    local result = {}
+    for i = 0, math.huge do
+      local user, nice, system, idle, iowait, irq, softirq, steal
+        = raw:match("cpu"..i.."%s+(%d+) (%d+) (%d+) (%d+) (%d+) (%d+) (%d+) (%d+)")
+      if not user then break end
+      local inactive = idle + iowait
+      local active = user + nice + system + irq + softirq + steal
+      table.insert(result, {
+        active = active,
+        total = active + inactive,
+      })
+    end
+    return result
   end
 
   ffi.cdef [[
     int usleep(unsigned int usec);
   ]]
 
-  prev_active, prev_total = read_cpu_times()
+  local before = read_cpu_times()
   ffi.C.usleep(1000000)
-  next_active, next_total = read_cpu_times()
-  local usage = (next_active - prev_active) / (next_total - prev_total)
-  cpu = ("%.3f"):format(usage)
+  local after = read_cpu_times()
+
+  local bars = {"▁", "▃", "▃", "▄", "▅", "▆", "▇", "█"}
+  
+  local usages = {}
+  for i = 1, #before do
+    local usage = (after[i].active - before[i].active) / (after[i].total - before[i].total)
+    table.insert(usages, bars[math.ceil(usage * 8)])
+  end
+  cpu = table.concat(usages, " ")
 end
 
 print(table.concat({cpu, ram, battery, date}, "    "))
