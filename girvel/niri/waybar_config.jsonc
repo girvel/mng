@@ -152,7 +152,7 @@
     "custom/sotavpn": {
         "exec": "pgrep -f '[s]ota-daemon/sing-box' >/dev/null && echo '󰦝 ' || echo '󰦞 '",
         // [s] trick is to prevent matching with itself
-        "interval": 0.1,
+        "interval": 1,
         "on-click": "sotavpn"
     },
     "custom/gpu-usage": {

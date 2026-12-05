@@ -7,7 +7,7 @@ spawn-sh-at-startup "sleep 0.1; awww-daemon"
 spawn-sh-at-startup "awww img  ~/Pictures/wallpapers/bastion.png"
 spawn-sh-at-startup "sleep 1; /home/girvel/.local/bin/awww-paperd 2>&1 >/tmp/paperd.log"
 spawn-sh-at-startup "blueman-applet"
-spawn-sh-at-startup "sleep 2; waybar"
+spawn-sh-at-startup "sleep 2; waybar 2>&1 | tee -a ~/.local/state/waybar/$(date +%Y-%m-%d_%H-%M-%S).log"
 spawn-sh-at-startup "for f in ~/.config/startup.d/*; do [ -x \"$f\" ] && \"$f\"; done"
 
 xwayland-satellite {
@@ -27,7 +27,7 @@ gestures {
 input {
     keyboard {
         xkb {
-            layout "us,ru"
+            layout "us,ru_custom"
         }
     }
 
@@ -567,7 +567,7 @@ binds {
     // The quit action will show a confirmation dialog to avoid accidental exits.
     Mod+Shift+E hotkey-overlay-title=null { quit; }
     Ctrl+Alt+Delete hotkey-overlay-title="Меню выключения" { spawn-sh "power.lua"; }
-    Mod+E { spawn-sh "sotavpn"; }
+    Mod+E hotkey-overlay-title=null { spawn-sh "sotavpn"; }
 
     Mod+S hotkey-overlay-title=null { set-dynamic-cast-window; }
     Mod+A hotkey-overlay-title=null { clear-dynamic-cast-target; }

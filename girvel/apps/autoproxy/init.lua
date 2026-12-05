@@ -11,7 +11,7 @@ end
 mng.as_user("girvel", function()
   flatpak.package("com.google.Chrome")
   if not mng.cli_args.light then
-    mng.cmd("flatpak override --user --filesystem=home com.google.Chrome")
+    mng.cmd("flatpak override --user --filesystem=host com.google.Chrome")
   end
 
   mng.git_repo("~/workshop/autoproxy", "github.com/girvel/autoproxy")
