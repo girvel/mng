@@ -8,6 +8,7 @@ exec pipewire
 exec wireplumber
 exec pipewire-pulse
 exec for f in ~/.config/startup.d/*; do [ -x "$f" ] && "$f"; done
+exec wl-paste --watch persist.lua
 
 ### Variables
 #

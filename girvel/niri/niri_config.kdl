@@ -9,6 +9,7 @@ spawn-sh-at-startup "sleep 1; /home/girvel/.local/bin/awww-paperd 2>&1 >/tmp/pap
 spawn-sh-at-startup "blueman-applet"
 spawn-sh-at-startup "sleep 2; waybar 2>&1 | tee -a ~/.local/state/waybar/$(date +%Y-%m-%d_%H-%M-%S).log"
 spawn-sh-at-startup "for f in ~/.config/startup.d/*; do [ -x \"$f\" ] && \"$f\"; done"
+spawn-sh-at-startup "wl-paste --watch persist.lua"
 
 xwayland-satellite {
     
