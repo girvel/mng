@@ -332,6 +332,77 @@ ffi.cdef [[
   void EnableEventWaiting(void);
   void DisableEventWaiting(void);
 
+  void SetShapesTexture(Texture2D texture, Rectangle source);
+  Texture2D GetShapesTexture(void);
+  Rectangle GetShapesTextureRectangle(void);
+
+  void DrawPixel(int posX, int posY, Color color);
+  void DrawPixelV(Vector2 position, Color color);
+  void DrawLine(int startPosX, int startPosY, int endPosX, int endPosY, Color color);
+  void DrawLineV(Vector2 startPos, Vector2 endPos, Color color);
+  void DrawLineEx(Vector2 startPos, Vector2 endPos, float thick, Color color);
+  void DrawLineStrip(const Vector2 *points, int pointCount, Color color);
+  void DrawLineBezier(Vector2 startPos, Vector2 endPos, float thick, Color color);
+  void DrawCircle(int centerX, int centerY, float radius, Color color);
+  void DrawCircleSector(Vector2 center, float radius, float startAngle, float endAngle, int segments, Color color);
+  void DrawCircleSectorLines(Vector2 center, float radius, float startAngle, float endAngle, int segments, Color color);
+  void DrawCircleGradient(int centerX, int centerY, float radius, Color inner, Color outer);
+  void DrawCircleV(Vector2 center, float radius, Color color);
+  void DrawCircleLines(int centerX, int centerY, float radius, Color color);
+  void DrawCircleLinesV(Vector2 center, float radius, Color color);
+  void DrawEllipse(int centerX, int centerY, float radiusH, float radiusV, Color color);
+  void DrawEllipseLines(int centerX, int centerY, float radiusH, float radiusV, Color color);
+  void DrawRing(Vector2 center, float innerRadius, float outerRadius, float startAngle, float endAngle, int segments, Color color);
+  void DrawRingLines(Vector2 center, float innerRadius, float outerRadius, float startAngle, float endAngle, int segments, Color color);
+  void DrawRectangle(int posX, int posY, int width, int height, Color color);
+  void DrawRectangleV(Vector2 position, Vector2 size, Color color);
+  void DrawRectangleRec(Rectangle rec, Color color);
+  void DrawRectanglePro(Rectangle rec, Vector2 origin, float rotation, Color color);
+  void DrawRectangleGradientV(int posX, int posY, int width, int height, Color top, Color bottom);
+  void DrawRectangleGradientH(int posX, int posY, int width, int height, Color left, Color right);
+  void DrawRectangleGradientEx(Rectangle rec, Color topLeft, Color bottomLeft, Color topRight, Color bottomRight);
+  void DrawRectangleLines(int posX, int posY, int width, int height, Color color);
+  void DrawRectangleLinesEx(Rectangle rec, float lineThick, Color color);
+  void DrawRectangleRounded(Rectangle rec, float roundness, int segments, Color color);
+  void DrawRectangleRoundedLines(Rectangle rec, float roundness, int segments, Color color);
+  void DrawRectangleRoundedLinesEx(Rectangle rec, float roundness, int segments, float lineThick, Color color);
+  void DrawTriangle(Vector2 v1, Vector2 v2, Vector2 v3, Color color);
+  void DrawTriangleLines(Vector2 v1, Vector2 v2, Vector2 v3, Color color);
+  void DrawTriangleFan(const Vector2 *points, int pointCount, Color color);
+  void DrawTriangleStrip(const Vector2 *points, int pointCount, Color color);
+  void DrawPoly(Vector2 center, int sides, float radius, float rotation, Color color);
+  void DrawPolyLines(Vector2 center, int sides, float radius, float rotation, Color color);
+  void DrawPolyLinesEx(Vector2 center, int sides, float radius, float rotation, float lineThick, Color color);
+
+  void DrawSplineLinear(const Vector2 *points, int pointCount, float thick, Color color);
+  void DrawSplineBasis(const Vector2 *points, int pointCount, float thick, Color color);
+  void DrawSplineCatmullRom(const Vector2 *points, int pointCount, float thick, Color color);
+  void DrawSplineBezierQuadratic(const Vector2 *points, int pointCount, float thick, Color color);
+  void DrawSplineBezierCubic(const Vector2 *points, int pointCount, float thick, Color color);
+  void DrawSplineSegmentLinear(Vector2 p1, Vector2 p2, float thick, Color color);
+  void DrawSplineSegmentBasis(Vector2 p1, Vector2 p2, Vector2 p3, Vector2 p4, float thick, Color color);
+  void DrawSplineSegmentCatmullRom(Vector2 p1, Vector2 p2, Vector2 p3, Vector2 p4, float thick, Color color);
+  void DrawSplineSegmentBezierQuadratic(Vector2 p1, Vector2 c2, Vector2 p3, float thick, Color color);
+  void DrawSplineSegmentBezierCubic(Vector2 p1, Vector2 c2, Vector2 c3, Vector2 p4, float thick, Color color);
+
+  Vector2 GetSplinePointLinear(Vector2 startPos, Vector2 endPos, float t);
+  Vector2 GetSplinePointBasis(Vector2 p1, Vector2 p2, Vector2 p3, Vector2 p4, float t);
+  Vector2 GetSplinePointCatmullRom(Vector2 p1, Vector2 p2, Vector2 p3, Vector2 p4, float t);
+  Vector2 GetSplinePointBezierQuad(Vector2 p1, Vector2 c2, Vector2 p3, float t);
+  Vector2 GetSplinePointBezierCubic(Vector2 p1, Vector2 c2, Vector2 c3, Vector2 p4, float t);
+
+  bool CheckCollisionRecs(Rectangle rec1, Rectangle rec2);
+  bool CheckCollisionCircles(Vector2 center1, float radius1, Vector2 center2, float radius2);
+  bool CheckCollisionCircleRec(Vector2 center, float radius, Rectangle rec);
+  bool CheckCollisionCircleLine(Vector2 center, float radius, Vector2 p1, Vector2 p2);
+  bool CheckCollisionPointRec(Vector2 point, Rectangle rec);
+  bool CheckCollisionPointCircle(Vector2 point, Vector2 center, float radius);
+  bool CheckCollisionPointTriangle(Vector2 point, Vector2 p1, Vector2 p2, Vector2 p3);
+  bool CheckCollisionPointLine(Vector2 point, Vector2 p1, Vector2 p2, int threshold);
+  bool CheckCollisionPointPoly(Vector2 point, const Vector2 *points, int pointCount);
+  bool CheckCollisionLines(Vector2 startPos1, Vector2 endPos1, Vector2 startPos2, Vector2 endPos2, Vector2 *collisionPoint);
+  Rectangle GetCollisionRec(Rectangle rec1, Rectangle rec2);
+
   void ClearBackground(Color color);
   void BeginDrawing(void);
   void EndDrawing(void);
@@ -2030,6 +2101,678 @@ end
 raylib.CodepointToUTF8 = function(codepoint)
   local raw = raylib_c.CodepointToUTF8(codepoint, out_int)
   return ffi.string(raw, out_int[0])
+end
+
+----------------------------------------------------------------------------------------------------
+-- [SECTION] Basic Shapes Drawing Functions (Module: shapes)
+----------------------------------------------------------------------------------------------------
+
+--- @param points ffi.cdata*|raylib.Vector2[]
+--- @param pointCount? integer
+--- @return ffi.cdata*
+--- @return integer
+local resolve_points = function(points, pointCount)
+  if type(points) == "table" then
+    local count = pointCount or #points
+    return ffi.new("Vector2[?]", count, points), count
+  end
+  return points, pointCount or 0
+end
+
+--- Set texture and rectangle to be used on shapes drawing
+--- @param texture raylib.Texture2D
+--- @param source raylib.Rectangle
+raylib.SetShapesTexture = function(texture, source)
+  raylib_c.SetShapesTexture(texture, source)
+end
+
+--- Get texture that is used for shapes drawing
+--- @return raylib.Texture2D
+--- @nodiscard
+raylib.GetShapesTexture = function()
+  return raylib_c.GetShapesTexture()
+end
+
+--- Get texture source rectangle that is used for shapes drawing
+--- @return raylib.Rectangle
+--- @nodiscard
+raylib.GetShapesTextureRectangle = function()
+  return raylib_c.GetShapesTextureRectangle()
+end
+
+-- Basic shapes drawing functions
+
+--- Draw a pixel using geometry [Can be slow, use with care]
+--- @param posX integer
+--- @param posY integer
+--- @param color? raylib.Color Defaults to WHITE
+raylib.DrawPixel = function(posX, posY, color)
+  raylib_c.DrawPixel(posX, posY, color or raylib.WHITE)
+end
+
+--- Draw a pixel using geometry (Vector version) [Can be slow, use with care]
+--- @param position raylib.Vector2
+--- @param color? raylib.Color Defaults to WHITE
+raylib.DrawPixelV = function(position, color)
+  raylib_c.DrawPixelV(position, color or raylib.WHITE)
+end
+
+--- Draw a line
+--- @param startPosX integer
+--- @param startPosY integer
+--- @param endPosX integer
+--- @param endPosY integer
+--- @param color? raylib.Color Defaults to WHITE
+raylib.DrawLine = function(startPosX, startPosY, endPosX, endPosY, color)
+  raylib_c.DrawLine(startPosX, startPosY, endPosX, endPosY, color or raylib.WHITE)
+end
+
+--- Draw a line (using gl lines)
+--- @param startPos raylib.Vector2
+--- @param endPos raylib.Vector2
+--- @param color? raylib.Color Defaults to WHITE
+raylib.DrawLineV = function(startPos, endPos, color)
+  raylib_c.DrawLineV(startPos, endPos, color or raylib.WHITE)
+end
+
+--- Draw a line (using triangles/quads)
+--- @param startPos raylib.Vector2
+--- @param endPos raylib.Vector2
+--- @param thick number
+--- @param color? raylib.Color Defaults to WHITE
+raylib.DrawLineEx = function(startPos, endPos, thick, color)
+  raylib_c.DrawLineEx(startPos, endPos, thick, color or raylib.WHITE)
+end
+
+--- Draw lines sequence (using gl lines)
+--- @param points ffi.cdata*|raylib.Vector2[]
+--- @param pointCount? integer Defaults to #points when points is a table
+--- @param color? raylib.Color Defaults to WHITE
+raylib.DrawLineStrip = function(points, pointCount, color)
+  local pts, count = resolve_points(points, pointCount)
+  raylib_c.DrawLineStrip(pts, count, color or raylib.WHITE)
+end
+
+--- Draw line segment cubic-bezier in-out interpolation
+--- @param startPos raylib.Vector2
+--- @param endPos raylib.Vector2
+--- @param thick number
+--- @param color? raylib.Color Defaults to WHITE
+raylib.DrawLineBezier = function(startPos, endPos, thick, color)
+  raylib_c.DrawLineBezier(startPos, endPos, thick, color or raylib.WHITE)
+end
+
+--- Draw a color-filled circle
+--- @param centerX integer
+--- @param centerY integer
+--- @param radius number
+--- @param color? raylib.Color Defaults to WHITE
+raylib.DrawCircle = function(centerX, centerY, radius, color)
+  raylib_c.DrawCircle(centerX, centerY, radius, color or raylib.WHITE)
+end
+
+--- Draw a piece of a circle
+--- @param center raylib.Vector2
+--- @param radius number
+--- @param startAngle number
+--- @param endAngle number
+--- @param segments integer
+--- @param color? raylib.Color Defaults to WHITE
+raylib.DrawCircleSector = function(center, radius, startAngle, endAngle, segments, color)
+  raylib_c.DrawCircleSector(center, radius, startAngle, endAngle, segments, color or raylib.WHITE)
+end
+
+--- Draw circle sector outline
+--- @param center raylib.Vector2
+--- @param radius number
+--- @param startAngle number
+--- @param endAngle number
+--- @param segments integer
+--- @param color? raylib.Color Defaults to WHITE
+raylib.DrawCircleSectorLines = function(center, radius, startAngle, endAngle, segments, color)
+  raylib_c.DrawCircleSectorLines(center, radius, startAngle, endAngle, segments, color or raylib.WHITE)
+end
+
+--- Draw a gradient-filled circle
+--- @param centerX integer
+--- @param centerY integer
+--- @param radius number
+--- @param inner raylib.Color
+--- @param outer raylib.Color
+raylib.DrawCircleGradient = function(centerX, centerY, radius, inner, outer)
+  raylib_c.DrawCircleGradient(centerX, centerY, radius, inner, outer)
+end
+
+--- Draw a color-filled circle (Vector version)
+--- @param center raylib.Vector2
+--- @param radius number
+--- @param color? raylib.Color Defaults to WHITE
+raylib.DrawCircleV = function(center, radius, color)
+  raylib_c.DrawCircleV(center, radius, color or raylib.WHITE)
+end
+
+--- Draw circle outline
+--- @param centerX integer
+--- @param centerY integer
+--- @param radius number
+--- @param color? raylib.Color Defaults to WHITE
+raylib.DrawCircleLines = function(centerX, centerY, radius, color)
+  raylib_c.DrawCircleLines(centerX, centerY, radius, color or raylib.WHITE)
+end
+
+--- Draw circle outline (Vector version)
+--- @param center raylib.Vector2
+--- @param radius number
+--- @param color? raylib.Color Defaults to WHITE
+raylib.DrawCircleLinesV = function(center, radius, color)
+  raylib_c.DrawCircleLinesV(center, radius, color or raylib.WHITE)
+end
+
+--- Draw ellipse
+--- @param centerX integer
+--- @param centerY integer
+--- @param radiusH number
+--- @param radiusV number
+--- @param color? raylib.Color Defaults to WHITE
+raylib.DrawEllipse = function(centerX, centerY, radiusH, radiusV, color)
+  raylib_c.DrawEllipse(centerX, centerY, radiusH, radiusV, color or raylib.WHITE)
+end
+
+--- Draw ellipse outline
+--- @param centerX integer
+--- @param centerY integer
+--- @param radiusH number
+--- @param radiusV number
+--- @param color? raylib.Color Defaults to WHITE
+raylib.DrawEllipseLines = function(centerX, centerY, radiusH, radiusV, color)
+  raylib_c.DrawEllipseLines(centerX, centerY, radiusH, radiusV, color or raylib.WHITE)
+end
+
+--- Draw ring
+--- @param center raylib.Vector2
+--- @param innerRadius number
+--- @param outerRadius number
+--- @param startAngle number
+--- @param endAngle number
+--- @param segments integer
+--- @param color? raylib.Color Defaults to WHITE
+raylib.DrawRing = function(center, innerRadius, outerRadius, startAngle, endAngle, segments, color)
+  raylib_c.DrawRing(center, innerRadius, outerRadius, startAngle, endAngle, segments, color or raylib.WHITE)
+end
+
+--- Draw ring outline
+--- @param center raylib.Vector2
+--- @param innerRadius number
+--- @param outerRadius number
+--- @param startAngle number
+--- @param endAngle number
+--- @param segments integer
+--- @param color? raylib.Color Defaults to WHITE
+raylib.DrawRingLines = function(center, innerRadius, outerRadius, startAngle, endAngle, segments, color)
+  raylib_c.DrawRingLines(center, innerRadius, outerRadius, startAngle, endAngle, segments, color or raylib.WHITE)
+end
+
+--- Draw a color-filled rectangle
+--- @param posX integer
+--- @param posY integer
+--- @param width integer
+--- @param height integer
+--- @param color? raylib.Color Defaults to WHITE
+raylib.DrawRectangle = function(posX, posY, width, height, color)
+  raylib_c.DrawRectangle(posX, posY, width, height, color or raylib.WHITE)
+end
+
+--- Draw a color-filled rectangle (Vector version)
+--- @param position raylib.Vector2
+--- @param size raylib.Vector2
+--- @param color? raylib.Color Defaults to WHITE
+raylib.DrawRectangleV = function(position, size, color)
+  raylib_c.DrawRectangleV(position, size, color or raylib.WHITE)
+end
+
+--- Draw a color-filled rectangle
+--- @param rec raylib.Rectangle
+--- @param color? raylib.Color Defaults to WHITE
+raylib.DrawRectangleRec = function(rec, color)
+  raylib_c.DrawRectangleRec(rec, color or raylib.WHITE)
+end
+
+--- Draw a color-filled rectangle with pro parameters
+--- @param rec raylib.Rectangle
+--- @param origin raylib.Vector2
+--- @param rotation number
+--- @param color? raylib.Color Defaults to WHITE
+raylib.DrawRectanglePro = function(rec, origin, rotation, color)
+  raylib_c.DrawRectanglePro(rec, origin, rotation, color or raylib.WHITE)
+end
+
+--- Draw a vertical-gradient-filled rectangle
+--- @param posX integer
+--- @param posY integer
+--- @param width integer
+--- @param height integer
+--- @param top raylib.Color
+--- @param bottom raylib.Color
+raylib.DrawRectangleGradientV = function(posX, posY, width, height, top, bottom)
+  raylib_c.DrawRectangleGradientV(posX, posY, width, height, top, bottom)
+end
+
+--- Draw a horizontal-gradient-filled rectangle
+--- @param posX integer
+--- @param posY integer
+--- @param width integer
+--- @param height integer
+--- @param left raylib.Color
+--- @param right raylib.Color
+raylib.DrawRectangleGradientH = function(posX, posY, width, height, left, right)
+  raylib_c.DrawRectangleGradientH(posX, posY, width, height, left, right)
+end
+
+--- Draw a gradient-filled rectangle with custom vertex colors
+--- @param rec raylib.Rectangle
+--- @param topLeft raylib.Color
+--- @param bottomLeft raylib.Color
+--- @param topRight raylib.Color
+--- @param bottomRight raylib.Color
+raylib.DrawRectangleGradientEx = function(rec, topLeft, bottomLeft, topRight, bottomRight)
+  raylib_c.DrawRectangleGradientEx(rec, topLeft, bottomLeft, topRight, bottomRight)
+end
+
+--- Draw rectangle outline
+--- @param posX integer
+--- @param posY integer
+--- @param width integer
+--- @param height integer
+--- @param color? raylib.Color Defaults to WHITE
+raylib.DrawRectangleLines = function(posX, posY, width, height, color)
+  raylib_c.DrawRectangleLines(posX, posY, width, height, color or raylib.WHITE)
+end
+
+--- Draw rectangle outline with extended parameters
+--- @param rec raylib.Rectangle
+--- @param lineThick number
+--- @param color? raylib.Color Defaults to WHITE
+raylib.DrawRectangleLinesEx = function(rec, lineThick, color)
+  raylib_c.DrawRectangleLinesEx(rec, lineThick, color or raylib.WHITE)
+end
+
+--- Draw rectangle with rounded edges
+--- @param rec raylib.Rectangle
+--- @param roundness number
+--- @param segments integer
+--- @param color? raylib.Color Defaults to WHITE
+raylib.DrawRectangleRounded = function(rec, roundness, segments, color)
+  raylib_c.DrawRectangleRounded(rec, roundness, segments, color or raylib.WHITE)
+end
+
+--- Draw rectangle lines with rounded edges
+--- @param rec raylib.Rectangle
+--- @param roundness number
+--- @param segments integer
+--- @param color? raylib.Color Defaults to WHITE
+raylib.DrawRectangleRoundedLines = function(rec, roundness, segments, color)
+  raylib_c.DrawRectangleRoundedLines(rec, roundness, segments, color or raylib.WHITE)
+end
+
+--- Draw rectangle with rounded edges outline
+--- @param rec raylib.Rectangle
+--- @param roundness number
+--- @param segments integer
+--- @param lineThick number
+--- @param color? raylib.Color Defaults to WHITE
+raylib.DrawRectangleRoundedLinesEx = function(rec, roundness, segments, lineThick, color)
+  raylib_c.DrawRectangleRoundedLinesEx(rec, roundness, segments, lineThick, color or raylib.WHITE)
+end
+
+--- Draw a color-filled triangle (vertex in counter-clockwise order!)
+--- @param v1 raylib.Vector2
+--- @param v2 raylib.Vector2
+--- @param v3 raylib.Vector2
+--- @param color? raylib.Color Defaults to WHITE
+raylib.DrawTriangle = function(v1, v2, v3, color)
+  raylib_c.DrawTriangle(v1, v2, v3, color or raylib.WHITE)
+end
+
+--- Draw triangle outline (vertex in counter-clockwise order!)
+--- @param v1 raylib.Vector2
+--- @param v2 raylib.Vector2
+--- @param v3 raylib.Vector2
+--- @param color? raylib.Color Defaults to WHITE
+raylib.DrawTriangleLines = function(v1, v2, v3, color)
+  raylib_c.DrawTriangleLines(v1, v2, v3, color or raylib.WHITE)
+end
+
+--- Draw a triangle fan defined by points (first vertex is the center)
+--- @param points ffi.cdata*|raylib.Vector2[]
+--- @param pointCount? integer Defaults to #points when points is a table
+--- @param color? raylib.Color Defaults to WHITE
+raylib.DrawTriangleFan = function(points, pointCount, color)
+  local pts, count = resolve_points(points, pointCount)
+  raylib_c.DrawTriangleFan(pts, count, color or raylib.WHITE)
+end
+
+--- Draw a triangle strip defined by points
+--- @param points ffi.cdata*|raylib.Vector2[]
+--- @param pointCount? integer Defaults to #points when points is a table
+--- @param color? raylib.Color Defaults to WHITE
+raylib.DrawTriangleStrip = function(points, pointCount, color)
+  local pts, count = resolve_points(points, pointCount)
+  raylib_c.DrawTriangleStrip(pts, count, color or raylib.WHITE)
+end
+
+--- Draw a regular polygon (Vector version)
+--- @param center raylib.Vector2
+--- @param sides integer
+--- @param radius number
+--- @param rotation number
+--- @param color? raylib.Color Defaults to WHITE
+raylib.DrawPoly = function(center, sides, radius, rotation, color)
+  raylib_c.DrawPoly(center, sides, radius, rotation, color or raylib.WHITE)
+end
+
+--- Draw a polygon outline of n sides
+--- @param center raylib.Vector2
+--- @param sides integer
+--- @param radius number
+--- @param rotation number
+--- @param color? raylib.Color Defaults to WHITE
+raylib.DrawPolyLines = function(center, sides, radius, rotation, color)
+  raylib_c.DrawPolyLines(center, sides, radius, rotation, color or raylib.WHITE)
+end
+
+--- Draw a polygon outline of n sides with extended parameters
+--- @param center raylib.Vector2
+--- @param sides integer
+--- @param radius number
+--- @param rotation number
+--- @param lineThick number
+--- @param color? raylib.Color Defaults to WHITE
+raylib.DrawPolyLinesEx = function(center, sides, radius, rotation, lineThick, color)
+  raylib_c.DrawPolyLinesEx(center, sides, radius, rotation, lineThick, color or raylib.WHITE)
+end
+
+-- Splines drawing functions
+
+--- Draw spline: Linear, minimum 2 points
+--- @param points ffi.cdata*|raylib.Vector2[]
+--- @param pointCount? integer Defaults to #points when points is a table
+--- @param thick number
+--- @param color? raylib.Color Defaults to WHITE
+raylib.DrawSplineLinear = function(points, pointCount, thick, color)
+  local pts, count = resolve_points(points, pointCount)
+  raylib_c.DrawSplineLinear(pts, count, thick, color or raylib.WHITE)
+end
+
+--- Draw spline: B-Spline, minimum 4 points
+--- @param points ffi.cdata*|raylib.Vector2[]
+--- @param pointCount? integer Defaults to #points when points is a table
+--- @param thick number
+--- @param color? raylib.Color Defaults to WHITE
+raylib.DrawSplineBasis = function(points, pointCount, thick, color)
+  local pts, count = resolve_points(points, pointCount)
+  raylib_c.DrawSplineBasis(pts, count, thick, color or raylib.WHITE)
+end
+
+--- Draw spline: Catmull-Rom, minimum 4 points
+--- @param points ffi.cdata*|raylib.Vector2[]
+--- @param pointCount? integer Defaults to #points when points is a table
+--- @param thick number
+--- @param color? raylib.Color Defaults to WHITE
+raylib.DrawSplineCatmullRom = function(points, pointCount, thick, color)
+  local pts, count = resolve_points(points, pointCount)
+  raylib_c.DrawSplineCatmullRom(pts, count, thick, color or raylib.WHITE)
+end
+
+--- Draw spline: Quadratic Bezier, minimum 3 points (1 control point): [p1, c2, p3, c4...]
+--- @param points ffi.cdata*|raylib.Vector2[]
+--- @param pointCount? integer Defaults to #points when points is a table
+--- @param thick number
+--- @param color? raylib.Color Defaults to WHITE
+raylib.DrawSplineBezierQuadratic = function(points, pointCount, thick, color)
+  local pts, count = resolve_points(points, pointCount)
+  raylib_c.DrawSplineBezierQuadratic(pts, count, thick, color or raylib.WHITE)
+end
+
+--- Draw spline: Cubic Bezier, minimum 4 points (2 control points): [p1, c2, c3, p4, c5, c6...]
+--- @param points ffi.cdata*|raylib.Vector2[]
+--- @param pointCount? integer Defaults to #points when points is a table
+--- @param thick number
+--- @param color? raylib.Color Defaults to WHITE
+raylib.DrawSplineBezierCubic = function(points, pointCount, thick, color)
+  local pts, count = resolve_points(points, pointCount)
+  raylib_c.DrawSplineBezierCubic(pts, count, thick, color or raylib.WHITE)
+end
+
+--- Draw spline segment: Linear, 2 points
+--- @param p1 raylib.Vector2
+--- @param p2 raylib.Vector2
+--- @param thick number
+--- @param color? raylib.Color Defaults to WHITE
+raylib.DrawSplineSegmentLinear = function(p1, p2, thick, color)
+  raylib_c.DrawSplineSegmentLinear(p1, p2, thick, color or raylib.WHITE)
+end
+
+--- Draw spline segment: B-Spline, 4 points
+--- @param p1 raylib.Vector2
+--- @param p2 raylib.Vector2
+--- @param p3 raylib.Vector2
+--- @param p4 raylib.Vector2
+--- @param thick number
+--- @param color? raylib.Color Defaults to WHITE
+raylib.DrawSplineSegmentBasis = function(p1, p2, p3, p4, thick, color)
+  raylib_c.DrawSplineSegmentBasis(p1, p2, p3, p4, thick, color or raylib.WHITE)
+end
+
+--- Draw spline segment: Catmull-Rom, 4 points
+--- @param p1 raylib.Vector2
+--- @param p2 raylib.Vector2
+--- @param p3 raylib.Vector2
+--- @param p4 raylib.Vector2
+--- @param thick number
+--- @param color? raylib.Color Defaults to WHITE
+raylib.DrawSplineSegmentCatmullRom = function(p1, p2, p3, p4, thick, color)
+  raylib_c.DrawSplineSegmentCatmullRom(p1, p2, p3, p4, thick, color or raylib.WHITE)
+end
+
+--- Draw spline segment: Quadratic Bezier, 2 points, 1 control point
+--- @param p1 raylib.Vector2
+--- @param c2 raylib.Vector2
+--- @param p3 raylib.Vector2
+--- @param thick number
+--- @param color? raylib.Color Defaults to WHITE
+raylib.DrawSplineSegmentBezierQuadratic = function(p1, c2, p3, thick, color)
+  raylib_c.DrawSplineSegmentBezierQuadratic(p1, c2, p3, thick, color or raylib.WHITE)
+end
+
+--- Draw spline segment: Cubic Bezier, 2 points, 2 control points
+--- @param p1 raylib.Vector2
+--- @param c2 raylib.Vector2
+--- @param c3 raylib.Vector2
+--- @param p4 raylib.Vector2
+--- @param thick number
+--- @param color? raylib.Color Defaults to WHITE
+raylib.DrawSplineSegmentBezierCubic = function(p1, c2, c3, p4, thick, color)
+  raylib_c.DrawSplineSegmentBezierCubic(p1, c2, c3, p4, thick, color or raylib.WHITE)
+end
+
+-- Spline segment point evaluation functions, for a given t [0.0f .. 1.0f]
+
+--- Get (evaluate) spline point: Linear
+--- @param startPos raylib.Vector2
+--- @param endPos raylib.Vector2
+--- @param t number
+--- @return raylib.Vector2
+--- @nodiscard
+raylib.GetSplinePointLinear = function(startPos, endPos, t)
+  return raylib_c.GetSplinePointLinear(startPos, endPos, t)
+end
+
+--- Get (evaluate) spline point: B-Spline
+--- @param p1 raylib.Vector2
+--- @param p2 raylib.Vector2
+--- @param p3 raylib.Vector2
+--- @param p4 raylib.Vector2
+--- @param t number
+--- @return raylib.Vector2
+--- @nodiscard
+raylib.GetSplinePointBasis = function(p1, p2, p3, p4, t)
+  return raylib_c.GetSplinePointBasis(p1, p2, p3, p4, t)
+end
+
+--- Get (evaluate) spline point: Catmull-Rom
+--- @param p1 raylib.Vector2
+--- @param p2 raylib.Vector2
+--- @param p3 raylib.Vector2
+--- @param p4 raylib.Vector2
+--- @param t number
+--- @return raylib.Vector2
+--- @nodiscard
+raylib.GetSplinePointCatmullRom = function(p1, p2, p3, p4, t)
+  return raylib_c.GetSplinePointCatmullRom(p1, p2, p3, p4, t)
+end
+
+--- Get (evaluate) spline point: Quadratic Bezier
+--- @param p1 raylib.Vector2
+--- @param c2 raylib.Vector2
+--- @param p3 raylib.Vector2
+--- @param t number
+--- @return raylib.Vector2
+--- @nodiscard
+raylib.GetSplinePointBezierQuad = function(p1, c2, p3, t)
+  return raylib_c.GetSplinePointBezierQuad(p1, c2, p3, t)
+end
+
+--- Get (evaluate) spline point: Cubic Bezier
+--- @param p1 raylib.Vector2
+--- @param c2 raylib.Vector2
+--- @param c3 raylib.Vector2
+--- @param p4 raylib.Vector2
+--- @param t number
+--- @return raylib.Vector2
+--- @nodiscard
+raylib.GetSplinePointBezierCubic = function(p1, c2, c3, p4, t)
+  return raylib_c.GetSplinePointBezierCubic(p1, c2, c3, p4, t)
+end
+
+-- Basic shapes collision detection functions
+
+--- Check collision between two rectangles
+--- @param rec1 raylib.Rectangle
+--- @param rec2 raylib.Rectangle
+--- @return boolean
+--- @nodiscard
+raylib.CheckCollisionRecs = function(rec1, rec2)
+  return raylib_c.CheckCollisionRecs(rec1, rec2)
+end
+
+--- Check collision between two circles
+--- @param center1 raylib.Vector2
+--- @param radius1 number
+--- @param center2 raylib.Vector2
+--- @param radius2 number
+--- @return boolean
+--- @nodiscard
+raylib.CheckCollisionCircles = function(center1, radius1, center2, radius2)
+  return raylib_c.CheckCollisionCircles(center1, radius1, center2, radius2)
+end
+
+--- Check collision between circle and rectangle
+--- @param center raylib.Vector2
+--- @param radius number
+--- @param rec raylib.Rectangle
+--- @return boolean
+--- @nodiscard
+raylib.CheckCollisionCircleRec = function(center, radius, rec)
+  return raylib_c.CheckCollisionCircleRec(center, radius, rec)
+end
+
+--- Check if circle collides with a line created between two points [p1] and [p2]
+--- @param center raylib.Vector2
+--- @param radius number
+--- @param p1 raylib.Vector2
+--- @param p2 raylib.Vector2
+--- @return boolean
+--- @nodiscard
+raylib.CheckCollisionCircleLine = function(center, radius, p1, p2)
+  return raylib_c.CheckCollisionCircleLine(center, radius, p1, p2)
+end
+
+--- Check if point is inside rectangle
+--- @param point raylib.Vector2
+--- @param rec raylib.Rectangle
+--- @return boolean
+--- @nodiscard
+raylib.CheckCollisionPointRec = function(point, rec)
+  return raylib_c.CheckCollisionPointRec(point, rec)
+end
+
+--- Check if point is inside circle
+--- @param point raylib.Vector2
+--- @param center raylib.Vector2
+--- @param radius number
+--- @return boolean
+--- @nodiscard
+raylib.CheckCollisionPointCircle = function(point, center, radius)
+  return raylib_c.CheckCollisionPointCircle(point, center, radius)
+end
+
+--- Check if point is inside a triangle
+--- @param point raylib.Vector2
+--- @param p1 raylib.Vector2
+--- @param p2 raylib.Vector2
+--- @param p3 raylib.Vector2
+--- @return boolean
+--- @nodiscard
+raylib.CheckCollisionPointTriangle = function(point, p1, p2, p3)
+  return raylib_c.CheckCollisionPointTriangle(point, p1, p2, p3)
+end
+
+--- Check if point belongs to line created between two points [p1] and [p2] with defined margin in pixels [threshold]
+--- @param point raylib.Vector2
+--- @param p1 raylib.Vector2
+--- @param p2 raylib.Vector2
+--- @param threshold integer
+--- @return boolean
+--- @nodiscard
+raylib.CheckCollisionPointLine = function(point, p1, p2, threshold)
+  return raylib_c.CheckCollisionPointLine(point, p1, p2, threshold)
+end
+
+--- Check if point is within a polygon described by array of vertices
+--- @param point raylib.Vector2
+--- @param points ffi.cdata*|raylib.Vector2[]
+--- @param pointCount? integer Defaults to #points when points is a table
+--- @return boolean
+--- @nodiscard
+raylib.CheckCollisionPointPoly = function(point, points, pointCount)
+  local pts, count = resolve_points(points, pointCount)
+  return raylib_c.CheckCollisionPointPoly(point, pts, count)
+end
+
+local out_vector2 = ffi.new("Vector2[1]")
+
+--- Check the collision between two lines defined by two points each
+--- @param startPos1 raylib.Vector2
+--- @param endPos1 raylib.Vector2
+--- @param startPos2 raylib.Vector2
+--- @param endPos2 raylib.Vector2
+--- @return boolean hit
+--- @return raylib.Vector2? collisionPoint
+--- @nodiscard
+raylib.CheckCollisionLines = function(startPos1, endPos1, startPos2, endPos2)
+  if raylib_c.CheckCollisionLines(startPos1, endPos1, startPos2, endPos2, out_vector2) then
+    return true, raylib.Vector2(out_vector2[0].x, out_vector2[0].y)
+  end
+  return false, nil
+end
+
+--- Get collision rectangle for two rectangles collision
+--- @param rec1 raylib.Rectangle
+--- @param rec2 raylib.Rectangle
+--- @return raylib.Rectangle
+--- @nodiscard
+raylib.GetCollisionRec = function(rec1, rec2)
+  return raylib_c.GetCollisionRec(rec1, rec2)
 end
 
 return raylib
