@@ -29,12 +29,14 @@ local request_yes = function(phrase, yes_is_default)
   end
 end
 
+--- In path/to/file.txt or path/to/folder/ returns path/to
 --- @param path string
 --- @return string?
 local dir_base = function(path)
   return path:match("^(.*)/[^/]+$")
 end
 
+--- In path/to/file.txt or path/to/folder/ returns file.txt and folder
 --- @param path string
 --- @return string
 local dir_head = function(path)
@@ -522,12 +524,20 @@ end
 --- @param path string
 --- @return boolean
 mng.binary = function(path)
-  local head = path:match("/?([^/]+)$")
+  local head = dir_head(path)
   if mng.user then
     return mng.symlink("~/.local/bin/"..head, path)
   else
     return mng.symlink("/usr/local/bin/"..head, path)
   end
+end
+
+--- @param path string
+--- @return boolean
+mng.luajit_library = function(path)
+  local head = dir_head(path)
+  assert(not mng.user, "luajit libraries are installed globally, not for user")
+  return mng.symlink("/usr/share/luajit/"..head, path)
 end
 
 ----------------------------------------------------------------------------------------------------
