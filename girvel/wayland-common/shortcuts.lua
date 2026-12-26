@@ -1,14 +1,13 @@
 #!/usr/bin/env luajit
 local raylib = require("raylib")
 
-local window_w = 800
-
 local draw_centered = function(text, y, font_size)
   local text_w = raylib.MeasureText(text, font_size)
+  local window_w = raylib.GetRenderWidth()
   raylib.DrawText(text, (window_w - text_w) / 2, y, font_size)
 end
 
-raylib.InitWindow(window_w, 600, "Shortcuts")
+raylib.InitWindow(800, 600, "Shortcuts")
 while not raylib.WindowShouldClose() do
   raylib.BeginDrawing()
   raylib.ClearBackground(raylib.DARKGRAY)

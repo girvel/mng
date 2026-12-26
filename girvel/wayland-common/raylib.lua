@@ -285,6 +285,53 @@ ffi.cdef [[
   void InitWindow(int width, int height, const char *title);
   void CloseWindow(void);
   bool WindowShouldClose(void);
+  bool IsWindowReady(void);
+  bool IsWindowFullscreen(void);
+  bool IsWindowHidden(void);
+  bool IsWindowMinimized(void);
+  bool IsWindowMaximized(void);
+  bool IsWindowFocused(void);
+  bool IsWindowResized(void);
+  bool IsWindowState(unsigned int flag);
+  void SetWindowState(unsigned int flags);
+  void ClearWindowState(unsigned int flags);
+  void ToggleFullscreen(void);
+  void ToggleBorderlessWindowed(void);
+  void MaximizeWindow(void);
+  void MinimizeWindow(void);
+  void RestoreWindow(void);
+  void SetWindowIcon(Image image);
+  void SetWindowIcons(Image *images, int count);
+  void SetWindowTitle(const char *title);
+  void SetWindowPosition(int x, int y);
+  void SetWindowMonitor(int monitor);
+  void SetWindowMinSize(int width, int height);
+  void SetWindowMaxSize(int width, int height);
+  void SetWindowSize(int width, int height);
+  void SetWindowOpacity(float opacity);
+  void SetWindowFocused(void);
+  void *GetWindowHandle(void);
+  int GetScreenWidth(void);
+  int GetScreenHeight(void);
+  int GetRenderWidth(void);
+  int GetRenderHeight(void);
+  int GetMonitorCount(void);
+  int GetCurrentMonitor(void);
+  Vector2 GetMonitorPosition(int monitor);
+  int GetMonitorWidth(int monitor);
+  int GetMonitorHeight(int monitor);
+  int GetMonitorPhysicalWidth(int monitor);
+  int GetMonitorPhysicalHeight(int monitor);
+  int GetMonitorRefreshRate(int monitor);
+  Vector2 GetWindowPosition(void);
+  Vector2 GetWindowScaleDPI(void);
+  const char *GetMonitorName(int monitor);
+  void SetClipboardText(const char *text);
+  const char *GetClipboardText(void);
+  Image GetClipboardImage(void);
+  void EnableEventWaiting(void);
+  void DisableEventWaiting(void);
+
   void ClearBackground(Color color);
   void BeginDrawing(void);
   void EndDrawing(void);
@@ -1303,6 +1350,8 @@ raylib.NPATCH_THREE_PATCH_HORIZONTAL = 2 --- Npatch layout: 3x1 tiles
 -- [SECTION] Window and Graphics Device Functions (Module: core)
 ----------------------------------------------------------------------------------------------------
 
+-- Window-related functions
+
 --- Initialize window and OpenGL context
 --- @param width integer
 --- @param height integer
@@ -1322,6 +1371,323 @@ end
 raylib.WindowShouldClose = function()
   return raylib_c.WindowShouldClose()
 end
+
+--- Check if window has been initialized successfully
+--- @return boolean
+--- @nodiscard
+raylib.IsWindowReady = function()
+  return raylib_c.IsWindowReady()
+end
+
+--- Check if window is currently fullscreen
+--- @return boolean
+--- @nodiscard
+raylib.IsWindowFullscreen = function()
+  return raylib_c.IsWindowFullscreen()
+end
+
+--- Check if window is currently hidden
+--- @return boolean
+--- @nodiscard
+raylib.IsWindowHidden = function()
+  return raylib_c.IsWindowHidden()
+end
+
+--- Check if window is currently minimized
+--- @return boolean
+--- @nodiscard
+raylib.IsWindowMinimized = function()
+  return raylib_c.IsWindowMinimized()
+end
+
+--- Check if window is currently maximized
+--- @return boolean
+--- @nodiscard
+raylib.IsWindowMaximized = function()
+  return raylib_c.IsWindowMaximized()
+end
+
+--- Check if window is currently focused
+--- @return boolean
+--- @nodiscard
+raylib.IsWindowFocused = function()
+  return raylib_c.IsWindowFocused()
+end
+
+--- Check if window has been resized last frame
+--- @return boolean
+--- @nodiscard
+raylib.IsWindowResized = function()
+  return raylib_c.IsWindowResized()
+end
+
+--- Check if one specific window flag is enabled
+--- @param flag integer
+--- @return boolean
+--- @nodiscard
+raylib.IsWindowState = function(flag)
+  return raylib_c.IsWindowState(flag)
+end
+
+--- Set window configuration state using flags
+--- @param flags integer
+raylib.SetWindowState = function(flags)
+  raylib_c.SetWindowState(flags)
+end
+
+--- Clear window configuration state flags
+--- @param flags integer
+raylib.ClearWindowState = function(flags)
+  raylib_c.ClearWindowState(flags)
+end
+
+--- Toggle window state: fullscreen/windowed, resizes monitor to match window resolution
+raylib.ToggleFullscreen = function()
+  raylib_c.ToggleFullscreen()
+end
+
+--- Toggle window state: borderless windowed, resizes window to match monitor resolution
+raylib.ToggleBorderlessWindowed = function()
+  raylib_c.ToggleBorderlessWindowed()
+end
+
+--- Set window state: maximized, if resizable
+raylib.MaximizeWindow = function()
+  raylib_c.MaximizeWindow()
+end
+
+--- Set window state: minimized, if resizable
+raylib.MinimizeWindow = function()
+  raylib_c.MinimizeWindow()
+end
+
+--- Set window state: not minimized/maximized
+raylib.RestoreWindow = function()
+  raylib_c.RestoreWindow()
+end
+
+--- Set icon for window (single image, RGBA 32bit)
+--- @param image raylib.Image
+raylib.SetWindowIcon = function(image)
+  raylib_c.SetWindowIcon(image)
+end
+
+--- Set icon for window (multiple images, RGBA 32bit)
+--- @param images ffi.cdata*|raylib.Image[]
+--- @param count? integer Defaults to #images when images is a table
+raylib.SetWindowIcons = function(images, count)
+  if type(images) == "table" then
+    count = count or #images
+    images = ffi.new("Image[?]", count, images)
+  end
+  raylib_c.SetWindowIcons(images, count)
+end
+
+--- Set title for window
+--- @param title string
+raylib.SetWindowTitle = function(title)
+  raylib_c.SetWindowTitle(title)
+end
+
+--- Set window position on screen
+--- @param x integer
+--- @param y integer
+raylib.SetWindowPosition = function(x, y)
+  raylib_c.SetWindowPosition(x, y)
+end
+
+--- Set monitor for the current window
+--- @param monitor integer
+raylib.SetWindowMonitor = function(monitor)
+  raylib_c.SetWindowMonitor(monitor)
+end
+
+--- Set window minimum dimensions (for FLAG_WINDOW_RESIZABLE)
+--- @param width integer
+--- @param height integer
+raylib.SetWindowMinSize = function(width, height)
+  raylib_c.SetWindowMinSize(width, height)
+end
+
+--- Set window maximum dimensions (for FLAG_WINDOW_RESIZABLE)
+--- @param width integer
+--- @param height integer
+raylib.SetWindowMaxSize = function(width, height)
+  raylib_c.SetWindowMaxSize(width, height)
+end
+
+--- Set window dimensions
+--- @param width integer
+--- @param height integer
+raylib.SetWindowSize = function(width, height)
+  raylib_c.SetWindowSize(width, height)
+end
+
+--- Set window opacity [0.0f..1.0f]
+--- @param opacity number
+raylib.SetWindowOpacity = function(opacity)
+  raylib_c.SetWindowOpacity(opacity)
+end
+
+--- Set window focused
+raylib.SetWindowFocused = function()
+  raylib_c.SetWindowFocused()
+end
+
+--- Get native window handle
+--- @return ffi.cdata*
+--- @nodiscard
+raylib.GetWindowHandle = function()
+  return raylib_c.GetWindowHandle()
+end
+
+--- Get current screen width
+--- @return integer
+--- @nodiscard
+raylib.GetScreenWidth = function()
+  return raylib_c.GetScreenWidth()
+end
+
+--- Get current screen height
+--- @return integer
+--- @nodiscard
+raylib.GetScreenHeight = function()
+  return raylib_c.GetScreenHeight()
+end
+
+--- Get current render width (it considers HiDPI)
+--- @return integer
+--- @nodiscard
+raylib.GetRenderWidth = function()
+  return raylib_c.GetRenderWidth()
+end
+
+--- Get current render height (it considers HiDPI)
+--- @return integer
+--- @nodiscard
+raylib.GetRenderHeight = function()
+  return raylib_c.GetRenderHeight()
+end
+
+--- Get number of connected monitors
+--- @return integer
+--- @nodiscard
+raylib.GetMonitorCount = function()
+  return raylib_c.GetMonitorCount()
+end
+
+--- Get current monitor where window is placed
+--- @return integer
+--- @nodiscard
+raylib.GetCurrentMonitor = function()
+  return raylib_c.GetCurrentMonitor()
+end
+
+--- Get specified monitor position
+--- @param monitor integer
+--- @return raylib.Vector2
+--- @nodiscard
+raylib.GetMonitorPosition = function(monitor)
+  return raylib_c.GetMonitorPosition(monitor)
+end
+
+--- Get specified monitor width (current video mode used by monitor)
+--- @param monitor integer
+--- @return integer
+--- @nodiscard
+raylib.GetMonitorWidth = function(monitor)
+  return raylib_c.GetMonitorWidth(monitor)
+end
+
+--- Get specified monitor height (current video mode used by monitor)
+--- @param monitor integer
+--- @return integer
+--- @nodiscard
+raylib.GetMonitorHeight = function(monitor)
+  return raylib_c.GetMonitorHeight(monitor)
+end
+
+--- Get specified monitor physical width in millimetres
+--- @param monitor integer
+--- @return integer
+--- @nodiscard
+raylib.GetMonitorPhysicalWidth = function(monitor)
+  return raylib_c.GetMonitorPhysicalWidth(monitor)
+end
+
+--- Get specified monitor physical height in millimetres
+--- @param monitor integer
+--- @return integer
+--- @nodiscard
+raylib.GetMonitorPhysicalHeight = function(monitor)
+  return raylib_c.GetMonitorPhysicalHeight(monitor)
+end
+
+--- Get specified monitor refresh rate
+--- @param monitor integer
+--- @return integer
+--- @nodiscard
+raylib.GetMonitorRefreshRate = function(monitor)
+  return raylib_c.GetMonitorRefreshRate(monitor)
+end
+
+--- Get window position XY on monitor
+--- @return raylib.Vector2
+--- @nodiscard
+raylib.GetWindowPosition = function()
+  return raylib_c.GetWindowPosition()
+end
+
+--- Get window scale DPI factor
+--- @return raylib.Vector2
+--- @nodiscard
+raylib.GetWindowScaleDPI = function()
+  return raylib_c.GetWindowScaleDPI()
+end
+
+--- Get the human-readable, UTF-8 encoded name of the specified monitor
+--- @param monitor integer
+--- @return string?
+--- @nodiscard
+raylib.GetMonitorName = function(monitor)
+  local raw = raylib_c.GetMonitorName(monitor)
+  if raw == nil then return nil end
+  return ffi.string(raw)
+end
+
+--- Set clipboard text content
+--- @param text string
+raylib.SetClipboardText = function(text)
+  raylib_c.SetClipboardText(text)
+end
+
+--- Get clipboard text content
+--- @return string?
+--- @nodiscard
+raylib.GetClipboardText = function()
+  local raw = raylib_c.GetClipboardText()
+  if raw == nil then return nil end
+  return ffi.string(raw)
+end
+
+--- Get clipboard image content
+--- @return raylib.Image
+--- @nodiscard
+raylib.GetClipboardImage = function()
+  return raylib_c.GetClipboardImage()
+end
+
+--- Enable waiting for events on EndDrawing(), no automatic event polling
+raylib.EnableEventWaiting = function()
+  raylib_c.EnableEventWaiting()
+end
+
+--- Disable waiting for events on EndDrawing(), automatic events polling
+raylib.DisableEventWaiting = function()
+  raylib_c.DisableEventWaiting()
+end
+
+-- Drawing-related functions
 
 --- Set background color (framebuffer clear color)
 --- @param color? raylib.Color Defaults to BLACK
