@@ -519,6 +519,53 @@ raylib.Color = function(r, g, b, a)
   return Color(r, g, b, a or 255)
 end
 
+--- Rectangle, 4 components
+--- @class raylib.Rectangle: ffi.cdata*
+--- @field x number Rectangle top-left corner position x
+--- @field y number Rectangle top-left corner position y
+--- @field width number Rectangle width
+--- @field height number Rectangle height
+
+local RectangleType = ffi.typeof("Rectangle")
+local Rectangle = RectangleType --[[@as fun(x: number, y: number, width: number, height: number): raylib.Rectangle]]
+
+ffi.metatype("Rectangle", {
+  __eq = function(a, b)
+    return ffi.istype(RectangleType, a) and ffi.istype(RectangleType, b)
+      and a.x == b.x and a.y == b.y and a.width == b.width and a.height == b.height
+  end,
+  __tostring = function(r)
+    return ("Rectangle(%g, %g, %g, %g)"):format(r.x, r.y, r.width, r.height)
+  end,
+})
+
+--- @param x number Rectangle top-left corner position x
+--- @param y number Rectangle top-left corner position y
+--- @param width number Rectangle width
+--- @param height number Rectangle height
+--- @return raylib.Rectangle
+--- @nodiscard
+raylib.Rectangle = function(x, y, width, height)
+  return Rectangle(x, y, width, height)
+end
+
+--- Image, pixel data stored in CPU memory (RAM)
+--- @class raylib.Image: ffi.cdata*
+--- @field data ffi.cdata* Image raw data
+--- @field width integer Image base width
+--- @field height integer Image base height
+--- @field mipmaps integer Mipmap levels, 1 by default
+--- @field format integer Data format (PixelFormat type)
+
+--- Texture, tex data stored in GPU memory (VRAM)
+--- @class raylib.Texture: ffi.cdata*
+--- @field id integer OpenGL texture id
+--- @field width integer Texture base width
+--- @field height integer Texture base height
+--- @field mipmaps integer Mipmap levels, 1 by default
+--- @field format integer Data format (PixelFormat type)
+
+--- @alias raylib.Texture2D raylib.Texture
 --- TextureCubemap, same as Texture
 --- @alias raylib.TextureCubemap raylib.Texture
 
@@ -562,6 +609,23 @@ ffi.metatype("NPatchInfo", {
 raylib.NPatchInfo = function(source, left, top, right, bottom, layout)
   return NPatchInfo(source, left, top, right, bottom, layout or 0)
 end
+
+--- GlyphInfo, font characters glyphs info
+--- @class raylib.GlyphInfo: ffi.cdata*
+--- @field value integer Character value (Unicode)
+--- @field offsetX integer Character offset X when drawing
+--- @field offsetY integer Character offset Y when drawing
+--- @field advanceX integer Character advance position X
+--- @field image raylib.Image Character image data
+
+--- Font, font texture and GlyphInfo array data
+--- @class raylib.Font: ffi.cdata*
+--- @field baseSize integer Base size (default chars height)
+--- @field glyphCount integer Number of glyph characters
+--- @field glyphPadding integer Padding around the glyph characters
+--- @field texture raylib.Texture2D Texture atlas containing the glyphs
+--- @field recs ffi.cdata* Rectangles in texture for the glyphs
+--- @field glyphs ffi.cdata* Glyphs info data
 
 --- Camera, defines position/orientation in 3d space
 --- @class raylib.Camera3D: ffi.cdata*
@@ -853,74 +917,391 @@ raylib.BLANK = ConstColor(0, 0, 0, 0)
 raylib.MAGENTA = ConstColor(255, 0, 255, 255)
 raylib.RAYWHITE = ConstColor(245, 245, 245, 255)
 
---- Rectangle, 4 components
---- @class raylib.Rectangle: ffi.cdata*
---- @field x number Rectangle top-left corner position x
---- @field y number Rectangle top-left corner position y
---- @field width number Rectangle width
---- @field height number Rectangle height
+-- System/Window config flags
+-- NOTE: Every bit registers one state (use it with bit masks)
+-- By default all flags are set to 0
 
-local RectangleType = ffi.typeof("Rectangle")
-local Rectangle = RectangleType --[[@as fun(x: number, y: number, width: number, height: number): raylib.Rectangle]]
+raylib.FLAG_VSYNC_HINT = 0x00000040 --- Set to try enabling V-Sync on GPU
+raylib.FLAG_FULLSCREEN_MODE = 0x00000002 --- Set to run program in fullscreen
+raylib.FLAG_WINDOW_RESIZABLE = 0x00000004 --- Set to allow resizable window
+raylib.FLAG_WINDOW_UNDECORATED = 0x00000008 --- Set to disable window decoration (frame and buttons)
+raylib.FLAG_WINDOW_HIDDEN = 0x00000080 --- Set to hide window
+raylib.FLAG_WINDOW_MINIMIZED = 0x00000200 --- Set to minimize window (iconify)
+raylib.FLAG_WINDOW_MAXIMIZED = 0x00000400 --- Set to maximize window (expanded to monitor)
+raylib.FLAG_WINDOW_UNFOCUSED = 0x00000800 --- Set to window non focused
+raylib.FLAG_WINDOW_TOPMOST = 0x00001000 --- Set to window always on top
+raylib.FLAG_WINDOW_ALWAYS_RUN = 0x00000100 --- Set to allow windows running while minimized
+raylib.FLAG_WINDOW_TRANSPARENT = 0x00000010 --- Set to allow transparent framebuffer
+raylib.FLAG_WINDOW_HIGHDPI = 0x00002000 --- Set to support HighDPI
+raylib.FLAG_WINDOW_MOUSE_PASSTHROUGH = 0x00004000 --- Set to support mouse passthrough, only supported when FLAG_WINDOW_UNDECORATED
+raylib.FLAG_BORDERLESS_WINDOWED_MODE = 0x00008000 --- Set to run program in borderless windowed mode
+raylib.FLAG_MSAA_4X_HINT = 0x00000020 --- Set to try enabling MSAA 4X
+raylib.FLAG_INTERLACED_HINT = 0x00010000 --- Set to try enabling interlaced video format (for V3D)
 
-ffi.metatype("Rectangle", {
-  __eq = function(a, b)
-    return ffi.istype(RectangleType, a) and ffi.istype(RectangleType, b)
-      and a.x == b.x and a.y == b.y and a.width == b.width and a.height == b.height
-  end,
-  __tostring = function(r)
-    return ("Rectangle(%g, %g, %g, %g)"):format(r.x, r.y, r.width, r.height)
-  end,
-})
+-- Trace log level
 
---- @param x number Rectangle top-left corner position x
---- @param y number Rectangle top-left corner position y
---- @param width number Rectangle width
---- @param height number Rectangle height
---- @return raylib.Rectangle
---- @nodiscard
-raylib.Rectangle = function(x, y, width, height)
-  return Rectangle(x, y, width, height)
-end
+raylib.LOG_ALL = 0 --- Display all logs
+raylib.LOG_TRACE = 1 --- Trace logging, intended for internal use only
+raylib.LOG_DEBUG = 2 --- Debug logging, used for internal debugging, it should be disabled on release builds
+raylib.LOG_INFO = 3 --- Info logging, used for program execution info
+raylib.LOG_WARNING = 4 --- Warning logging, used on recoverable failures
+raylib.LOG_ERROR = 5 --- Error logging, used on unrecoverable failures
+raylib.LOG_FATAL = 6 --- Fatal logging, used to abort program: exit(EXIT_FAILURE)
+raylib.LOG_NONE = 7 --- Disable logging
 
---- Image, pixel data stored in CPU memory (RAM)
---- @class raylib.Image: ffi.cdata*
---- @field data ffi.cdata* Image raw data
---- @field width integer Image base width
---- @field height integer Image base height
---- @field mipmaps integer Mipmap levels, 1 by default
---- @field format integer Data format (PixelFormat type)
+-- Keyboard keys (US keyboard layout)
 
---- Texture, tex data stored in GPU memory (VRAM)
---- @class raylib.Texture: ffi.cdata*
---- @field id integer OpenGL texture id
---- @field width integer Texture base width
---- @field height integer Texture base height
---- @field mipmaps integer Mipmap levels, 1 by default
---- @field format integer Data format (PixelFormat type)
+raylib.KEY_NULL = 0 --- Key: NULL, used for no key pressed
 
---- @alias raylib.Texture2D raylib.Texture
+-- Alphanumeric keys
 
---- GlyphInfo, font characters glyphs info
---- @class raylib.GlyphInfo: ffi.cdata*
---- @field value integer Character value (Unicode)
---- @field offsetX integer Character offset X when drawing
---- @field offsetY integer Character offset Y when drawing
---- @field advanceX integer Character advance position X
---- @field image raylib.Image Character image data
+raylib.KEY_APOSTROPHE = 39 --- Key: '
+raylib.KEY_COMMA = 44 --- Key: ,
+raylib.KEY_MINUS = 45 --- Key: -
+raylib.KEY_PERIOD = 46 --- Key: .
+raylib.KEY_SLASH = 47 --- Key: /
+raylib.KEY_ZERO = 48 --- Key: 0
+raylib.KEY_ONE = 49 --- Key: 1
+raylib.KEY_TWO = 50 --- Key: 2
+raylib.KEY_THREE = 51 --- Key: 3
+raylib.KEY_FOUR = 52 --- Key: 4
+raylib.KEY_FIVE = 53 --- Key: 5
+raylib.KEY_SIX = 54 --- Key: 6
+raylib.KEY_SEVEN = 55 --- Key: 7
+raylib.KEY_EIGHT = 56 --- Key: 8
+raylib.KEY_NINE = 57 --- Key: 9
+raylib.KEY_SEMICOLON = 59 --- Key: ;
+raylib.KEY_EQUAL = 61 --- Key: =
+raylib.KEY_A = 65 --- Key: A | a
+raylib.KEY_B = 66 --- Key: B | b
+raylib.KEY_C = 67 --- Key: C | c
+raylib.KEY_D = 68 --- Key: D | d
+raylib.KEY_E = 69 --- Key: E | e
+raylib.KEY_F = 70 --- Key: F | f
+raylib.KEY_G = 71 --- Key: G | g
+raylib.KEY_H = 72 --- Key: H | h
+raylib.KEY_I = 73 --- Key: I | i
+raylib.KEY_J = 74 --- Key: J | j
+raylib.KEY_K = 75 --- Key: K | k
+raylib.KEY_L = 76 --- Key: L | l
+raylib.KEY_M = 77 --- Key: M | m
+raylib.KEY_N = 78 --- Key: N | n
+raylib.KEY_O = 79 --- Key: O | o
+raylib.KEY_P = 80 --- Key: P | p
+raylib.KEY_Q = 81 --- Key: Q | q
+raylib.KEY_R = 82 --- Key: R | r
+raylib.KEY_S = 83 --- Key: S | s
+raylib.KEY_T = 84 --- Key: T | t
+raylib.KEY_U = 85 --- Key: U | u
+raylib.KEY_V = 86 --- Key: V | v
+raylib.KEY_W = 87 --- Key: W | w
+raylib.KEY_X = 88 --- Key: X | x
+raylib.KEY_Y = 89 --- Key: Y | y
+raylib.KEY_Z = 90 --- Key: Z | z
+raylib.KEY_LEFT_BRACKET = 91 --- Key: [
+raylib.KEY_BACKSLASH = 92 --- Key: '\'
+raylib.KEY_RIGHT_BRACKET = 93 --- Key: ]
+raylib.KEY_GRAVE = 96 --- Key: `
 
---- Font, font texture and GlyphInfo array data
---- @class raylib.Font: ffi.cdata*
---- @field baseSize integer Base size (default chars height)
---- @field glyphCount integer Number of glyph characters
---- @field glyphPadding integer Padding around the glyph characters
---- @field texture raylib.Texture2D Texture atlas containing the glyphs
---- @field recs ffi.cdata* Rectangles in texture for the glyphs
---- @field glyphs ffi.cdata* Glyphs info data
+-- Function keys
 
-raylib.FONT_DEFAULT = 0
-raylib.FONT_BITMAP = 1
-raylib.FONT_SDF = 2
+raylib.KEY_SPACE = 32 --- Key: Space
+raylib.KEY_ESCAPE = 256 --- Key: Esc
+raylib.KEY_ENTER = 257 --- Key: Enter
+raylib.KEY_TAB = 258 --- Key: Tab
+raylib.KEY_BACKSPACE = 259 --- Key: Backspace
+raylib.KEY_INSERT = 260 --- Key: Ins
+raylib.KEY_DELETE = 261 --- Key: Del
+raylib.KEY_RIGHT = 262 --- Key: Cursor right
+raylib.KEY_LEFT = 263 --- Key: Cursor left
+raylib.KEY_DOWN = 264 --- Key: Cursor down
+raylib.KEY_UP = 265 --- Key: Cursor up
+raylib.KEY_PAGE_UP = 266 --- Key: Page up
+raylib.KEY_PAGE_DOWN = 267 --- Key: Page down
+raylib.KEY_HOME = 268 --- Key: Home
+raylib.KEY_END = 269 --- Key: End
+raylib.KEY_CAPS_LOCK = 280 --- Key: Caps lock
+raylib.KEY_SCROLL_LOCK = 281 --- Key: Scroll down
+raylib.KEY_NUM_LOCK = 282 --- Key: Num lock
+raylib.KEY_PRINT_SCREEN = 283 --- Key: Print screen
+raylib.KEY_PAUSE = 284 --- Key: Pause
+raylib.KEY_F1 = 290 --- Key: F1
+raylib.KEY_F2 = 291 --- Key: F2
+raylib.KEY_F3 = 292 --- Key: F3
+raylib.KEY_F4 = 293 --- Key: F4
+raylib.KEY_F5 = 294 --- Key: F5
+raylib.KEY_F6 = 295 --- Key: F6
+raylib.KEY_F7 = 296 --- Key: F7
+raylib.KEY_F8 = 297 --- Key: F8
+raylib.KEY_F9 = 298 --- Key: F9
+raylib.KEY_F10 = 299 --- Key: F10
+raylib.KEY_F11 = 300 --- Key: F11
+raylib.KEY_F12 = 301 --- Key: F12
+raylib.KEY_LEFT_SHIFT = 340 --- Key: Shift left
+raylib.KEY_LEFT_CONTROL = 341 --- Key: Control left
+raylib.KEY_LEFT_ALT = 342 --- Key: Alt left
+raylib.KEY_LEFT_SUPER = 343 --- Key: Super left
+raylib.KEY_RIGHT_SHIFT = 344 --- Key: Shift right
+raylib.KEY_RIGHT_CONTROL = 345 --- Key: Control right
+raylib.KEY_RIGHT_ALT = 346 --- Key: Alt right
+raylib.KEY_RIGHT_SUPER = 347 --- Key: Super right
+raylib.KEY_KB_MENU = 348 --- Key: KB menu
+
+-- Keypad keys
+
+raylib.KEY_KP_0 = 320 --- Key: Keypad 0
+raylib.KEY_KP_1 = 321 --- Key: Keypad 1
+raylib.KEY_KP_2 = 322 --- Key: Keypad 2
+raylib.KEY_KP_3 = 323 --- Key: Keypad 3
+raylib.KEY_KP_4 = 324 --- Key: Keypad 4
+raylib.KEY_KP_5 = 325 --- Key: Keypad 5
+raylib.KEY_KP_6 = 326 --- Key: Keypad 6
+raylib.KEY_KP_7 = 327 --- Key: Keypad 7
+raylib.KEY_KP_8 = 328 --- Key: Keypad 8
+raylib.KEY_KP_9 = 329 --- Key: Keypad 9
+raylib.KEY_KP_DECIMAL = 330 --- Key: Keypad .
+raylib.KEY_KP_DIVIDE = 331 --- Key: Keypad /
+raylib.KEY_KP_MULTIPLY = 332 --- Key: Keypad *
+raylib.KEY_KP_SUBTRACT = 333 --- Key: Keypad -
+raylib.KEY_KP_ADD = 334 --- Key: Keypad +
+raylib.KEY_KP_ENTER = 335 --- Key: Keypad Enter
+raylib.KEY_KP_EQUAL = 336 --- Key: Keypad =
+
+-- Android key buttons
+
+raylib.KEY_BACK = 4 --- Key: Android back button
+raylib.KEY_MENU = 5 --- Key: Android menu button
+raylib.KEY_VOLUME_UP = 24 --- Key: Android volume up button
+raylib.KEY_VOLUME_DOWN = 25 --- Key: Android volume down button
+
+-- Mouse buttons
+
+raylib.MOUSE_BUTTON_LEFT = 0 --- Mouse button left
+raylib.MOUSE_BUTTON_RIGHT = 1 --- Mouse button right
+raylib.MOUSE_BUTTON_MIDDLE = 2 --- Mouse button middle (pressed wheel)
+raylib.MOUSE_BUTTON_SIDE = 3 --- Mouse button side (advanced mouse device)
+raylib.MOUSE_BUTTON_EXTRA = 4 --- Mouse button extra (advanced mouse device)
+raylib.MOUSE_BUTTON_FORWARD = 5 --- Mouse button forward (advanced mouse device)
+raylib.MOUSE_BUTTON_BACK = 6 --- Mouse button back (advanced mouse device)
+
+-- Mouse cursor
+
+raylib.MOUSE_CURSOR_DEFAULT = 0 --- Default pointer shape
+raylib.MOUSE_CURSOR_ARROW = 1 --- Arrow shape
+raylib.MOUSE_CURSOR_IBEAM = 2 --- Text writing cursor shape
+raylib.MOUSE_CURSOR_CROSSHAIR = 3 --- Cross shape
+raylib.MOUSE_CURSOR_POINTING_HAND = 4 --- Pointing hand cursor
+raylib.MOUSE_CURSOR_RESIZE_EW = 5 --- Horizontal resize/move arrow shape
+raylib.MOUSE_CURSOR_RESIZE_NS = 6 --- Vertical resize/move arrow shape
+raylib.MOUSE_CURSOR_RESIZE_NWSE = 7 --- Top-left to bottom-right diagonal resize/move arrow shape
+raylib.MOUSE_CURSOR_RESIZE_NESW = 8 --- The top-right to bottom-left diagonal resize/move arrow shape
+raylib.MOUSE_CURSOR_RESIZE_ALL = 9 --- The omnidirectional resize/move cursor shape
+raylib.MOUSE_CURSOR_NOT_ALLOWED = 10 --- The operation-not-allowed shape
+
+-- Gamepad buttons
+
+raylib.GAMEPAD_BUTTON_UNKNOWN = 0 --- Unknown button, just for error checking
+raylib.GAMEPAD_BUTTON_LEFT_FACE_UP = 1 --- Gamepad left DPAD up button
+raylib.GAMEPAD_BUTTON_LEFT_FACE_RIGHT = 2 --- Gamepad left DPAD right button
+raylib.GAMEPAD_BUTTON_LEFT_FACE_DOWN = 3 --- Gamepad left DPAD down button
+raylib.GAMEPAD_BUTTON_LEFT_FACE_LEFT = 4 --- Gamepad left DPAD left button
+raylib.GAMEPAD_BUTTON_RIGHT_FACE_UP = 5 --- Gamepad right button up (i.e. PS3: Triangle, Xbox: Y)
+raylib.GAMEPAD_BUTTON_RIGHT_FACE_RIGHT = 6 --- Gamepad right button right (i.e. PS3: Circle, Xbox: B)
+raylib.GAMEPAD_BUTTON_RIGHT_FACE_DOWN = 7 --- Gamepad right button down (i.e. PS3: Cross, Xbox: A)
+raylib.GAMEPAD_BUTTON_RIGHT_FACE_LEFT = 8 --- Gamepad right button left (i.e. PS3: Square, Xbox: X)
+raylib.GAMEPAD_BUTTON_LEFT_TRIGGER_1 = 9 --- Gamepad top/back trigger left (first), it could be a trailing button
+raylib.GAMEPAD_BUTTON_LEFT_TRIGGER_2 = 10 --- Gamepad top/back trigger left (second), it could be a trailing button
+raylib.GAMEPAD_BUTTON_RIGHT_TRIGGER_1 = 11 --- Gamepad top/back trigger right (first), it could be a trailing button
+raylib.GAMEPAD_BUTTON_RIGHT_TRIGGER_2 = 12 --- Gamepad top/back trigger right (second), it could be a trailing button
+raylib.GAMEPAD_BUTTON_MIDDLE_LEFT = 13 --- Gamepad center buttons, left one (i.e. PS3: Select)
+raylib.GAMEPAD_BUTTON_MIDDLE = 14 --- Gamepad center buttons, middle one (i.e. PS3: PS, Xbox: XBOX)
+raylib.GAMEPAD_BUTTON_MIDDLE_RIGHT = 15 --- Gamepad center buttons, right one (i.e. PS3: Start)
+raylib.GAMEPAD_BUTTON_LEFT_THUMB = 16 --- Gamepad joystick pressed button left
+raylib.GAMEPAD_BUTTON_RIGHT_THUMB = 17 --- Gamepad joystick pressed button right
+
+-- Gamepad axis
+
+raylib.GAMEPAD_AXIS_LEFT_X = 0 --- Gamepad left stick X axis
+raylib.GAMEPAD_AXIS_LEFT_Y = 1 --- Gamepad left stick Y axis
+raylib.GAMEPAD_AXIS_RIGHT_X = 2 --- Gamepad right stick X axis
+raylib.GAMEPAD_AXIS_RIGHT_Y = 3 --- Gamepad right stick Y axis
+raylib.GAMEPAD_AXIS_LEFT_TRIGGER = 4 --- Gamepad back trigger left, pressure level: [1..-1]
+raylib.GAMEPAD_AXIS_RIGHT_TRIGGER = 5 --- Gamepad back trigger right, pressure level: [1..-1]
+
+-- Material map index
+
+raylib.MATERIAL_MAP_ALBEDO = 0 --- Albedo material (same as: MATERIAL_MAP_DIFFUSE)
+raylib.MATERIAL_MAP_METALNESS = 1 --- Metalness material (same as: MATERIAL_MAP_SPECULAR)
+raylib.MATERIAL_MAP_NORMAL = 2 --- Normal material
+raylib.MATERIAL_MAP_ROUGHNESS = 3 --- Roughness material
+raylib.MATERIAL_MAP_OCCLUSION = 4 --- Ambient occlusion material
+raylib.MATERIAL_MAP_EMISSION = 5 --- Emission material
+raylib.MATERIAL_MAP_HEIGHT = 6 --- Heightmap material
+raylib.MATERIAL_MAP_CUBEMAP = 7 --- Cubemap material (NOTE: Uses GL_TEXTURE_CUBE_MAP)
+raylib.MATERIAL_MAP_IRRADIANCE = 8 --- Irradiance material (NOTE: Uses GL_TEXTURE_CUBE_MAP)
+raylib.MATERIAL_MAP_PREFILTER = 9 --- Prefilter material (NOTE: Uses GL_TEXTURE_CUBE_MAP)
+raylib.MATERIAL_MAP_BRDF = 10 --- Brdf material
+raylib.MATERIAL_MAP_DIFFUSE = raylib.MATERIAL_MAP_ALBEDO
+raylib.MATERIAL_MAP_SPECULAR = raylib.MATERIAL_MAP_METALNESS
+
+-- Shader location index
+
+raylib.SHADER_LOC_VERTEX_POSITION = 0 --- Shader location: vertex attribute: position
+raylib.SHADER_LOC_VERTEX_TEXCOORD01 = 1 --- Shader location: vertex attribute: texcoord01
+raylib.SHADER_LOC_VERTEX_TEXCOORD02 = 2 --- Shader location: vertex attribute: texcoord02
+raylib.SHADER_LOC_VERTEX_NORMAL = 3 --- Shader location: vertex attribute: normal
+raylib.SHADER_LOC_VERTEX_TANGENT = 4 --- Shader location: vertex attribute: tangent
+raylib.SHADER_LOC_VERTEX_COLOR = 5 --- Shader location: vertex attribute: color
+raylib.SHADER_LOC_MATRIX_MVP = 6 --- Shader location: matrix uniform: model-view-projection
+raylib.SHADER_LOC_MATRIX_VIEW = 7 --- Shader location: matrix uniform: view (camera transform)
+raylib.SHADER_LOC_MATRIX_PROJECTION = 8 --- Shader location: matrix uniform: projection
+raylib.SHADER_LOC_MATRIX_MODEL = 9 --- Shader location: matrix uniform: model (transform)
+raylib.SHADER_LOC_MATRIX_NORMAL = 10 --- Shader location: matrix uniform: normal
+raylib.SHADER_LOC_VECTOR_VIEW = 11 --- Shader location: vector uniform: view
+raylib.SHADER_LOC_COLOR_DIFFUSE = 12 --- Shader location: vector uniform: diffuse color
+raylib.SHADER_LOC_COLOR_SPECULAR = 13 --- Shader location: vector uniform: specular color
+raylib.SHADER_LOC_COLOR_AMBIENT = 14 --- Shader location: vector uniform: ambient color
+raylib.SHADER_LOC_MAP_ALBEDO = 15 --- Shader location: sampler2d texture: albedo (same as: SHADER_LOC_MAP_DIFFUSE)
+raylib.SHADER_LOC_MAP_METALNESS = 16 --- Shader location: sampler2d texture: metalness (same as: SHADER_LOC_MAP_SPECULAR)
+raylib.SHADER_LOC_MAP_NORMAL = 17 --- Shader location: sampler2d texture: normal
+raylib.SHADER_LOC_MAP_ROUGHNESS = 18 --- Shader location: sampler2d texture: roughness
+raylib.SHADER_LOC_MAP_OCCLUSION = 19 --- Shader location: sampler2d texture: occlusion
+raylib.SHADER_LOC_MAP_EMISSION = 20 --- Shader location: sampler2d texture: emission
+raylib.SHADER_LOC_MAP_HEIGHT = 21 --- Shader location: sampler2d texture: height
+raylib.SHADER_LOC_MAP_CUBEMAP = 22 --- Shader location: samplerCube texture: cubemap
+raylib.SHADER_LOC_MAP_IRRADIANCE = 23 --- Shader location: samplerCube texture: irradiance
+raylib.SHADER_LOC_MAP_PREFILTER = 24 --- Shader location: samplerCube texture: prefilter
+raylib.SHADER_LOC_MAP_BRDF = 25 --- Shader location: sampler2d texture: brdf
+raylib.SHADER_LOC_VERTEX_BONEIDS = 26 --- Shader location: vertex attribute: boneIds
+raylib.SHADER_LOC_VERTEX_BONEWEIGHTS = 27 --- Shader location: vertex attribute: boneWeights
+raylib.SHADER_LOC_BONE_MATRICES = 28 --- Shader location: array of matrices uniform: boneMatrices
+raylib.SHADER_LOC_MAP_DIFFUSE = raylib.SHADER_LOC_MAP_ALBEDO
+raylib.SHADER_LOC_MAP_SPECULAR = raylib.SHADER_LOC_MAP_METALNESS
+
+-- Shader uniform data type
+
+raylib.SHADER_UNIFORM_FLOAT = 0 --- Shader uniform type: float
+raylib.SHADER_UNIFORM_VEC2 = 1 --- Shader uniform type: vec2 (2 float)
+raylib.SHADER_UNIFORM_VEC3 = 2 --- Shader uniform type: vec3 (3 float)
+raylib.SHADER_UNIFORM_VEC4 = 3 --- Shader uniform type: vec4 (4 float)
+raylib.SHADER_UNIFORM_INT = 4 --- Shader uniform type: int
+raylib.SHADER_UNIFORM_IVEC2 = 5 --- Shader uniform type: ivec2 (2 int)
+raylib.SHADER_UNIFORM_IVEC3 = 6 --- Shader uniform type: ivec3 (3 int)
+raylib.SHADER_UNIFORM_IVEC4 = 7 --- Shader uniform type: ivec4 (4 int)
+raylib.SHADER_UNIFORM_SAMPLER2D = 8 --- Shader uniform type: sampler2d
+
+-- Shader attribute data types
+
+raylib.SHADER_ATTRIB_FLOAT = 0 --- Shader attribute type: float
+raylib.SHADER_ATTRIB_VEC2 = 1 --- Shader attribute type: vec2 (2 float)
+raylib.SHADER_ATTRIB_VEC3 = 2 --- Shader attribute type: vec3 (3 float)
+raylib.SHADER_ATTRIB_VEC4 = 3 --- Shader attribute type: vec4 (4 float)
+
+-- Pixel formats
+
+raylib.PIXELFORMAT_UNCOMPRESSED_GRAYSCALE = 1 --- 8 bit per pixel (no alpha)
+raylib.PIXELFORMAT_UNCOMPRESSED_GRAY_ALPHA = 2 --- 8*2 bpp (2 channels)
+raylib.PIXELFORMAT_UNCOMPRESSED_R5G6B5 = 3 --- 16 bpp
+raylib.PIXELFORMAT_UNCOMPRESSED_R8G8B8 = 4 --- 24 bpp
+raylib.PIXELFORMAT_UNCOMPRESSED_R5G5B5A1 = 5 --- 16 bpp (1 bit alpha)
+raylib.PIXELFORMAT_UNCOMPRESSED_R4G4B4A4 = 6 --- 16 bpp (4 bit alpha)
+raylib.PIXELFORMAT_UNCOMPRESSED_R8G8B8A8 = 7 --- 32 bpp
+raylib.PIXELFORMAT_UNCOMPRESSED_R32 = 8 --- 32 bpp (1 channel - float)
+raylib.PIXELFORMAT_UNCOMPRESSED_R32G32B32 = 9 --- 32*3 bpp (3 channels - float)
+raylib.PIXELFORMAT_UNCOMPRESSED_R32G32B32A32 = 10 --- 32*4 bpp (4 channels - float)
+raylib.PIXELFORMAT_UNCOMPRESSED_R16 = 11 --- 16 bpp (1 channel - half float)
+raylib.PIXELFORMAT_UNCOMPRESSED_R16G16B16 = 12 --- 16*3 bpp (3 channels - half float)
+raylib.PIXELFORMAT_UNCOMPRESSED_R16G16B16A16 = 13 --- 16*4 bpp (4 channels - half float)
+raylib.PIXELFORMAT_COMPRESSED_DXT1_RGB = 14 --- 4 bpp (no alpha)
+raylib.PIXELFORMAT_COMPRESSED_DXT1_RGBA = 15 --- 4 bpp (1 bit alpha)
+raylib.PIXELFORMAT_COMPRESSED_DXT3_RGBA = 16 --- 8 bpp
+raylib.PIXELFORMAT_COMPRESSED_DXT5_RGBA = 17 --- 8 bpp
+raylib.PIXELFORMAT_COMPRESSED_ETC1_RGB = 18 --- 4 bpp
+raylib.PIXELFORMAT_COMPRESSED_ETC2_RGB = 19 --- 4 bpp
+raylib.PIXELFORMAT_COMPRESSED_ETC2_EAC_RGBA = 20 --- 8 bpp
+raylib.PIXELFORMAT_COMPRESSED_PVRT_RGB = 21 --- 4 bpp
+raylib.PIXELFORMAT_COMPRESSED_PVRT_RGBA = 22 --- 4 bpp
+raylib.PIXELFORMAT_COMPRESSED_ASTC_4x4_RGBA = 23 --- 8 bpp
+raylib.PIXELFORMAT_COMPRESSED_ASTC_8x8_RGBA = 24 --- 2 bpp
+
+-- Texture parameters: filter mode
+
+raylib.TEXTURE_FILTER_POINT = 0 --- No filter, just pixel approximation
+raylib.TEXTURE_FILTER_BILINEAR = 1 --- Linear filtering
+raylib.TEXTURE_FILTER_TRILINEAR = 2 --- Trilinear filtering (linear with mipmaps)
+raylib.TEXTURE_FILTER_ANISOTROPIC_4X = 3 --- Anisotropic filtering 4x
+raylib.TEXTURE_FILTER_ANISOTROPIC_8X = 4 --- Anisotropic filtering 8x
+raylib.TEXTURE_FILTER_ANISOTROPIC_16X = 5 --- Anisotropic filtering 16x
+
+-- Texture parameters: wrap mode
+
+raylib.TEXTURE_WRAP_REPEAT = 0 --- Repeats texture in tiled mode
+raylib.TEXTURE_WRAP_CLAMP = 1 --- Clamps texture to edge pixel in tiled mode
+raylib.TEXTURE_WRAP_MIRROR_REPEAT = 2 --- Mirrors and repeats the texture in tiled mode
+raylib.TEXTURE_WRAP_MIRROR_CLAMP = 3 --- Mirrors and clamps to border the texture in tiled mode
+
+-- Cubemap layouts
+
+raylib.CUBEMAP_LAYOUT_AUTO_DETECT = 0 --- Automatically detect layout type
+raylib.CUBEMAP_LAYOUT_LINE_VERTICAL = 1 --- Layout is defined by a vertical line with faces
+raylib.CUBEMAP_LAYOUT_LINE_HORIZONTAL = 2 --- Layout is defined by a horizontal line with faces
+raylib.CUBEMAP_LAYOUT_CROSS_THREE_BY_FOUR = 3 --- Layout is defined by a 3x4 cross with cubemap faces
+raylib.CUBEMAP_LAYOUT_CROSS_FOUR_BY_THREE = 4 --- Layout is defined by a 4x3 cross with cubemap faces
+
+-- Font type, defines generation method
+
+raylib.FONT_DEFAULT = 0 --- Default font generation, anti-aliased
+raylib.FONT_BITMAP = 1 --- Bitmap font generation, no anti-aliasing
+raylib.FONT_SDF = 2 --- SDF font generation, requires external shader
+
+-- Color blending modes (pre-defined)
+
+raylib.BLEND_ALPHA = 0 --- Blend textures considering alpha (default)
+raylib.BLEND_ADDITIVE = 1 --- Blend textures adding colors
+raylib.BLEND_MULTIPLIED = 2 --- Blend textures multiplying colors
+raylib.BLEND_ADD_COLORS = 3 --- Blend textures adding colors (alternative)
+raylib.BLEND_SUBTRACT_COLORS = 4 --- Blend textures subtracting colors (alternative)
+raylib.BLEND_ALPHA_PREMULTIPLY = 5 --- Blend premultiplied textures considering alpha
+raylib.BLEND_CUSTOM = 6 --- Blend textures using custom src/dst factors (use rlSetBlendFactors())
+raylib.BLEND_CUSTOM_SEPARATE = 7 --- Blend textures using custom rgb/alpha separate src/dst factors (use rlSetBlendFactorsSeparate())
+
+-- Gesture
+-- NOTE: Provided as bit-wise flags to enable only desired gestures
+
+raylib.GESTURE_NONE = 0 --- No gesture
+raylib.GESTURE_TAP = 1 --- Tap gesture
+raylib.GESTURE_DOUBLETAP = 2 --- Double tap gesture
+raylib.GESTURE_HOLD = 4 --- Hold gesture
+raylib.GESTURE_DRAG = 8 --- Drag gesture
+raylib.GESTURE_SWIPE_RIGHT = 16 --- Swipe right gesture
+raylib.GESTURE_SWIPE_LEFT = 32 --- Swipe left gesture
+raylib.GESTURE_SWIPE_UP = 64 --- Swipe up gesture
+raylib.GESTURE_SWIPE_DOWN = 128 --- Swipe down gesture
+raylib.GESTURE_PINCH_IN = 256 --- Pinch in gesture
+raylib.GESTURE_PINCH_OUT = 512 --- Pinch out gesture
+
+-- Camera system modes
+
+raylib.CAMERA_CUSTOM = 0 --- Camera custom, controlled by user (UpdateCamera() does nothing)
+raylib.CAMERA_FREE = 1 --- Camera free mode
+raylib.CAMERA_ORBITAL = 2 --- Camera orbital, around target, zoom supported
+raylib.CAMERA_FIRST_PERSON = 3 --- Camera first person
+raylib.CAMERA_THIRD_PERSON = 4 --- Camera third person
+
+-- Camera projection
+
+raylib.CAMERA_PERSPECTIVE = 0 --- Perspective projection
+raylib.CAMERA_ORTHOGRAPHIC = 1 --- Orthographic projection
+
+-- N-patch layout
+
+raylib.NPATCH_NINE_PATCH = 0 --- Npatch layout: 3x3 tiles
+raylib.NPATCH_THREE_PATCH_VERTICAL = 1 --- Npatch layout: 1x3 tiles
+raylib.NPATCH_THREE_PATCH_HORIZONTAL = 2 --- Npatch layout: 3x1 tiles
+
+----------------------------------------------------------------------------------------------------
+-- [SECTION] Window and Graphics Device Functions (Module: core)
+----------------------------------------------------------------------------------------------------
 
 --- Initialize window and OpenGL context
 --- @param width integer
