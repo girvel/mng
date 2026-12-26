@@ -1913,7 +1913,7 @@ raylib.DrawFPS = function(posX, posY)
 end
 
 --- Draw text (using default font)
---- @param text string|number
+--- @param text string
 --- @param posX integer
 --- @param posY integer
 --- @param fontSize integer
@@ -1924,7 +1924,7 @@ end
 
 --- Draw text using font and additional parameters
 --- @param font raylib.Font
---- @param text string|number
+--- @param text string
 --- @param position raylib.Vector2
 --- @param fontSize number
 --- @param spacing number
@@ -1935,7 +1935,7 @@ end
 
 --- Draw text using Font and pro parameters (rotation)
 --- @param font raylib.Font
---- @param text string|number
+--- @param text string
 --- @param position raylib.Vector2
 --- @param origin raylib.Vector2
 --- @param rotation number
@@ -1978,7 +1978,7 @@ raylib.SetTextLineSpacing = function(spacing)
 end
 
 --- Measure string width for default font
---- @param text string|number
+--- @param text string
 --- @param fontSize integer
 --- @return integer
 --- @nodiscard
@@ -1988,7 +1988,7 @@ end
 
 --- Measure string size for Font
 --- @param font raylib.Font
---- @param text string|number
+--- @param text string
 --- @param fontSize number
 --- @param spacing number
 --- @return raylib.Vector2
