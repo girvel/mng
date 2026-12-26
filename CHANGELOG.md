@@ -1,7 +1,8 @@
 ## Queue
 
-- [ ] One zshrc, different profiles
-- [ ] Remap № to #
+- [ ] Graceful shutdown
+- [x] One zshrc, different profiles
+- [x] Remap № to #
 - [ ] Maybe the root should own the folder & the repo => sudoers being a symlink?
 - [ ] Functionality
     - [ ] mng.fstab & maybe mng.fstab_symlink?
@@ -14,11 +15,10 @@
 - [x] poweroff, reboot buttons
 - [ ] Display manager (probably ly)
 - [ ] nvim-ghostty.desktop
-- [ ] https://github.com/PolpOnline/gpu-usage-waybar
+- [x] https://github.com/PolpOnline/gpu-usage-waybar
 - [ ] Custom loading screen
 - [ ] Normal multi-bg instead of paperd
-- Fixes:
-    - [ ] nvim monokai theme is broken
+- [x] nvim monokai theme is broken
 
 ## Later
 

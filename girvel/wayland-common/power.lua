@@ -1,12 +1,50 @@
 #!/usr/bin/env luajit
 local stringx = require("mng.lib.stringx")
 
+local read_run = function(command, ...)
+  if select("#", ...) > 0 then
+    command = string.format(command, ...)
+  end
+
+  local f = assert(io.popen(command, "r"))
+  local result = f:read("*a")
+  local _, _, code = f:close()
+  if result:sub(-1, -1) == "\n" then
+    result = result:sub(1, -2)
+  end
+  return result, code
+end
+
+local close_all_windows = function()
+  local windows = read_run("niri msg --json windows | jq '.[].id'")
+  for _, id in ipairs(stringx.split(windows, "\n")) do
+    local n = tonumber(id)
+    if n then
+      os.execute("niri msg action close-window --id "..n)
+    end
+  end
+  os.execute("sleep 1")
+  return read_run("niri msg --json windows | jq '.[].id'") == ""
+end
+
 local ACTIONS = {
-  {"   Cancel"},
-  {"󰍹  Power Off Monitors", "niri msg action power-off-monitors"},
-  {"⏻  Power Off", "loginctl poweroff"},
-  {"  Reboot", "loginctl reboot"},
-  {"󰈆  Log Out", "loginctl terminate-session ''"},
+  {"   Cancel", function() end},
+  {"󰍹  Power Off Monitors", function()
+    os.execute("niri msg action power-off-monitors")
+  end},
+  {"⏻  Power Off", function()
+    if close_all_windows() then
+      os.execute("loginctl poweroff")
+    end
+  end,},
+  {"  Reboot", function()
+    if close_all_windows() then
+      os.execute("loginctl reboot")
+    end
+  end},
+  {"󰈆  Log Out", function()
+    os.execute("loginctl terminate-session ''")
+  end},
 }
 
 local response do
@@ -26,7 +64,7 @@ end
 
 for _, tuple in ipairs(ACTIONS) do
   if response == tuple[1] then
-    if tuple[2] then os.execute(tuple[2]) end
+    if tuple[2] then tuple[2]() end
     return
   end
 end
