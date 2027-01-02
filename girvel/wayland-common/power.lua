@@ -33,14 +33,10 @@ local ACTIONS = {
     os.execute("niri msg action power-off-monitors")
   end},
   {"⏻  Power Off", function()
-    if close_all_windows() then
-      os.execute("loginctl poweroff")
-    end
+    os.execute("shutdown.lua poweroff")
   end,},
   {"  Reboot", function()
-    if close_all_windows() then
-      os.execute("loginctl reboot")
-    end
+    os.execute("shutdown.lua reboot")
   end},
   {"󰈆  Log Out", function()
     os.execute("loginctl terminate-session ''")

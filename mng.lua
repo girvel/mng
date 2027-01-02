@@ -537,7 +537,7 @@ end
 mng.luajit_library = function(path)
   local head = dir_head(path)
   assert(not mng.user, "luajit libraries are installed globally, not for user")
-  return mng.symlink("/usr/share/luajit/"..head, path)
+  return mng.symlink("/usr/share/luajit-2.1/"..head, path)
 end
 
 ----------------------------------------------------------------------------------------------------
@@ -646,9 +646,12 @@ end
 --- @param ... string
 mng.cmd = function(command, ...)
   command = cmd_fmt(command, ...)
-  if mng.cli_args.verbose then
+
+  local is_verbose = mng.cli_args and mng.cli_args.verbose
+  if is_verbose then
     print("[CMD] "..command)
   end
+
   local _, _, code = os.execute(command)
 
   if code ~= 0 then
@@ -662,22 +665,9 @@ end
 --- @param command string
 --- @return string
 mng.cmd_read = function(command, ...)
-  command = cmd_fmt(command, ...)
-  if mng.cli_args.verbose then
-    print("[CMD] "..command)
-  end
-  local f = assert(io.popen(command, "r"))
-  local result = f:read("*a")
-  local _, _, code = f:close()
+  local result, code = mng.cmd_read_may_fail(command, ...)
   if code ~= 0 then
     error("Command \""..command.."\" exited with code "..code)
-  end
-  if result:sub(-1, -1) == "\n" then
-    result = result:sub(1, -2)
-  end
-  if mng.cli_args.verbose then
-    print(("[RES] %q"):format(result))
-    print("[RET] "..code)
   end
   return result
 end
@@ -690,19 +680,24 @@ end
 --- @return integer?
 mng.cmd_read_may_fail = function(command, ...)
   command = cmd_fmt(command, ...)
-  if mng.cli_args.verbose then
+
+  local is_verbose = mng.cli_args and mng.cli_args.verbose
+  if is_verbose then
     print("[CMD] "..command)
   end
+
   local f = assert(io.popen(command, "r"))
   local result = f:read("*a")
   local _, _, code = f:close()
   if result:sub(-1, -1) == "\n" then
     result = result:sub(1, -2)
   end
-  if mng.cli_args.verbose then
+
+  if is_verbose then
     print(("[RES] %q"):format(result))
     print("[RET] "..code)
   end
+
   return result, code
 end
 
@@ -841,9 +836,14 @@ mng.symlink_exists = function(path)
 end
 
 --- @param path string
---- @return string
+--- @return string?
 mng.symlink_get = function(path)
-  return mng.cmd_read("readlink -f %s", path)
+  local result, code = mng.cmd_read_may_fail("readlink -f %s", path)
+  if code == 0 then
+    return result
+  else
+    return nil
+  end
 end
 
 --- @param path string

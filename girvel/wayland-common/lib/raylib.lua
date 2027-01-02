@@ -406,6 +406,48 @@ ffi.cdef [[
   void ClearBackground(Color color);
   void BeginDrawing(void);
   void EndDrawing(void);
+  void BeginMode2D(Camera2D camera);
+  void EndMode2D(void);
+  void BeginMode3D(Camera3D camera);
+  void EndMode3D(void);
+  void BeginTextureMode(RenderTexture2D target);
+  void EndTextureMode(void);
+  void BeginShaderMode(Shader shader);
+  void EndShaderMode(void);
+  void BeginBlendMode(int mode);
+  void EndBlendMode(void);
+  void BeginScissorMode(int x, int y, int width, int height);
+  void EndScissorMode(void);
+  void BeginVrStereoMode(VrStereoConfig config);
+  void EndVrStereoMode(void);
+
+  VrStereoConfig LoadVrStereoConfig(VrDeviceInfo device);
+  void UnloadVrStereoConfig(VrStereoConfig config);
+
+  Shader LoadShader(const char *vsFileName, const char *fsFileName);
+  Shader LoadShaderFromMemory(const char *vsCode, const char *fsCode);
+  bool IsShaderValid(Shader shader);
+  int GetShaderLocation(Shader shader, const char *uniformName);
+  int GetShaderLocationAttrib(Shader shader, const char *attribName);
+  void SetShaderValue(Shader shader, int locIndex, const void *value, int uniformType);
+  void SetShaderValueV(Shader shader, int locIndex, const void *value, int uniformType, int count);
+  void SetShaderValueMatrix(Shader shader, int locIndex, Matrix mat);
+  void SetShaderValueTexture(Shader shader, int locIndex, Texture2D texture);
+  void UnloadShader(Shader shader);
+
+  Ray GetScreenToWorldRay(Vector2 position, Camera camera);
+  Ray GetScreenToWorldRayEx(Vector2 position, Camera camera, int width, int height);
+  Vector2 GetWorldToScreen(Vector3 position, Camera camera);
+  Vector2 GetWorldToScreenEx(Vector3 position, Camera camera, int width, int height);
+  Vector2 GetWorldToScreen2D(Vector2 position, Camera2D camera);
+  Vector2 GetScreenToWorld2D(Vector2 position, Camera2D camera);
+  Matrix GetCameraMatrix(Camera camera);
+  Matrix GetCameraMatrix2D(Camera2D camera);
+
+  void SetTargetFPS(int fps);
+  float GetFrameTime(void);
+  double GetTime(void);
+  int GetFPS(void);
 
   Font GetFontDefault(void);
   Font LoadFont(const char *fileName);
@@ -1774,6 +1816,294 @@ end
 --- End canvas drawing and swap buffers (double buffering)
 raylib.EndDrawing = function()
   raylib_c.EndDrawing()
+end
+
+--- Begin 2D mode with custom camera (2D)
+--- @param camera raylib.Camera2D
+raylib.BeginMode2D = function(camera)
+  raylib_c.BeginMode2D(camera)
+end
+
+--- Ends 2D mode with custom camera
+raylib.EndMode2D = function()
+  raylib_c.EndMode2D()
+end
+
+--- Begin 3D mode with custom camera (3D)
+--- @param camera raylib.Camera3D
+raylib.BeginMode3D = function(camera)
+  raylib_c.BeginMode3D(camera)
+end
+
+--- Ends 3D mode and returns to default 2D orthographic mode
+raylib.EndMode3D = function()
+  raylib_c.EndMode3D()
+end
+
+--- Begin drawing to render texture
+--- @param target raylib.RenderTexture2D
+raylib.BeginTextureMode = function(target)
+  raylib_c.BeginTextureMode(target)
+end
+
+--- Ends drawing to render texture
+raylib.EndTextureMode = function()
+  raylib_c.EndTextureMode()
+end
+
+--- Begin custom shader drawing
+--- @param shader raylib.Shader
+raylib.BeginShaderMode = function(shader)
+  raylib_c.BeginShaderMode(shader)
+end
+
+--- End custom shader drawing (use default shader)
+raylib.EndShaderMode = function()
+  raylib_c.EndShaderMode()
+end
+
+--- Begin blending mode (alpha, additive, multiplied, subtract, custom)
+--- @param mode integer
+raylib.BeginBlendMode = function(mode)
+  raylib_c.BeginBlendMode(mode)
+end
+
+--- End blending mode (reset to default: alpha blending)
+raylib.EndBlendMode = function()
+  raylib_c.EndBlendMode()
+end
+
+--- Begin scissor mode (define screen area for following drawing)
+--- @param x integer
+--- @param y integer
+--- @param width integer
+--- @param height integer
+raylib.BeginScissorMode = function(x, y, width, height)
+  raylib_c.BeginScissorMode(x, y, width, height)
+end
+
+--- End scissor mode
+raylib.EndScissorMode = function()
+  raylib_c.EndScissorMode()
+end
+
+--- Begin stereo rendering (requires VR simulator)
+--- @param config raylib.VrStereoConfig
+raylib.BeginVrStereoMode = function(config)
+  raylib_c.BeginVrStereoMode(config)
+end
+
+--- End stereo rendering (requires VR simulator)
+raylib.EndVrStereoMode = function()
+  raylib_c.EndVrStereoMode()
+end
+
+-- VR stereo config functions for VR simulator
+
+--- Load VR stereo config for VR simulator device parameters
+--- @param device raylib.VrDeviceInfo
+--- @return raylib.VrStereoConfig
+--- @nodiscard
+raylib.LoadVrStereoConfig = function(device)
+  return raylib_c.LoadVrStereoConfig(device)
+end
+
+--- Unload VR stereo config
+--- @param config raylib.VrStereoConfig
+raylib.UnloadVrStereoConfig = function(config)
+  raylib_c.UnloadVrStereoConfig(config)
+end
+
+-- Shader management functions
+
+--- Load shader from files and bind default locations
+--- @param vsFileName? string Pass nil to use default vertex shader
+--- @param fsFileName? string Pass nil to use default fragment shader
+--- @return raylib.Shader
+--- @nodiscard
+raylib.LoadShader = function(vsFileName, fsFileName)
+  return raylib_c.LoadShader(vsFileName, fsFileName)
+end
+
+--- Load shader from code strings and bind default locations
+--- @param vsCode? string Pass nil to use default vertex shader
+--- @param fsCode? string Pass nil to use default fragment shader
+--- @return raylib.Shader
+--- @nodiscard
+raylib.LoadShaderFromMemory = function(vsCode, fsCode)
+  return raylib_c.LoadShaderFromMemory(vsCode, fsCode)
+end
+
+--- Check if a shader is valid (loaded on GPU)
+--- @param shader raylib.Shader
+--- @return boolean
+--- @nodiscard
+raylib.IsShaderValid = function(shader)
+  return raylib_c.IsShaderValid(shader)
+end
+
+--- Get shader uniform location
+--- @param shader raylib.Shader
+--- @param uniformName string
+--- @return integer
+--- @nodiscard
+raylib.GetShaderLocation = function(shader, uniformName)
+  return raylib_c.GetShaderLocation(shader, uniformName)
+end
+
+--- Get shader attribute location
+--- @param shader raylib.Shader
+--- @param attribName string
+--- @return integer
+--- @nodiscard
+raylib.GetShaderLocationAttrib = function(shader, attribName)
+  return raylib_c.GetShaderLocationAttrib(shader, attribName)
+end
+
+--- Set shader uniform value
+--- @param shader raylib.Shader
+--- @param locIndex integer
+--- @param value ffi.cdata*
+--- @param uniformType integer
+raylib.SetShaderValue = function(shader, locIndex, value, uniformType)
+  raylib_c.SetShaderValue(shader, locIndex, value, uniformType)
+end
+
+--- Set shader uniform value vector
+--- @param shader raylib.Shader
+--- @param locIndex integer
+--- @param value ffi.cdata*
+--- @param uniformType integer
+--- @param count integer
+raylib.SetShaderValueV = function(shader, locIndex, value, uniformType, count)
+  raylib_c.SetShaderValueV(shader, locIndex, value, uniformType, count)
+end
+
+--- Set shader uniform value (matrix 4x4)
+--- @param shader raylib.Shader
+--- @param locIndex integer
+--- @param mat raylib.Matrix
+raylib.SetShaderValueMatrix = function(shader, locIndex, mat)
+  raylib_c.SetShaderValueMatrix(shader, locIndex, mat)
+end
+
+--- Set shader uniform value for texture (sampler2d)
+--- @param shader raylib.Shader
+--- @param locIndex integer
+--- @param texture raylib.Texture2D
+raylib.SetShaderValueTexture = function(shader, locIndex, texture)
+  raylib_c.SetShaderValueTexture(shader, locIndex, texture)
+end
+
+--- Unload shader from GPU memory (VRAM)
+--- @param shader raylib.Shader
+raylib.UnloadShader = function(shader)
+  raylib_c.UnloadShader(shader)
+end
+
+-- Screen-space-related functions
+
+--- Get a ray trace from screen position (i.e mouse)
+--- @param position raylib.Vector2
+--- @param camera raylib.Camera
+--- @return raylib.Ray
+--- @nodiscard
+raylib.GetScreenToWorldRay = function(position, camera)
+  return raylib_c.GetScreenToWorldRay(position, camera)
+end
+
+--- Get a ray trace from screen position (i.e mouse) in a viewport
+--- @param position raylib.Vector2
+--- @param camera raylib.Camera
+--- @param width integer
+--- @param height integer
+--- @return raylib.Ray
+--- @nodiscard
+raylib.GetScreenToWorldRayEx = function(position, camera, width, height)
+  return raylib_c.GetScreenToWorldRayEx(position, camera, width, height)
+end
+
+--- Get the screen space position for a 3d world space position
+--- @param position raylib.Vector3
+--- @param camera raylib.Camera
+--- @return raylib.Vector2
+--- @nodiscard
+raylib.GetWorldToScreen = function(position, camera)
+  return raylib_c.GetWorldToScreen(position, camera)
+end
+
+--- Get size position for a 3d world space position
+--- @param position raylib.Vector3
+--- @param camera raylib.Camera
+--- @param width integer
+--- @param height integer
+--- @return raylib.Vector2
+--- @nodiscard
+raylib.GetWorldToScreenEx = function(position, camera, width, height)
+  return raylib_c.GetWorldToScreenEx(position, camera, width, height)
+end
+
+--- Get the screen space position for a 2d camera world space position
+--- @param position raylib.Vector2
+--- @param camera raylib.Camera2D
+--- @return raylib.Vector2
+--- @nodiscard
+raylib.GetWorldToScreen2D = function(position, camera)
+  return raylib_c.GetWorldToScreen2D(position, camera)
+end
+
+--- Get the world space position for a 2d camera screen space position
+--- @param position raylib.Vector2
+--- @param camera raylib.Camera2D
+--- @return raylib.Vector2
+--- @nodiscard
+raylib.GetScreenToWorld2D = function(position, camera)
+  return raylib_c.GetScreenToWorld2D(position, camera)
+end
+
+--- Get camera transform matrix (view matrix)
+--- @param camera raylib.Camera
+--- @return raylib.Matrix
+--- @nodiscard
+raylib.GetCameraMatrix = function(camera)
+  return raylib_c.GetCameraMatrix(camera)
+end
+
+--- Get camera 2d transform matrix
+--- @param camera raylib.Camera2D
+--- @return raylib.Matrix
+--- @nodiscard
+raylib.GetCameraMatrix2D = function(camera)
+  return raylib_c.GetCameraMatrix2D(camera)
+end
+
+-- Timing-related functions
+
+--- Set target FPS (maximum)
+--- @param fps integer
+raylib.SetTargetFPS = function(fps)
+  raylib_c.SetTargetFPS(fps)
+end
+
+--- Get time in seconds for last frame drawn (delta time)
+--- @return number
+--- @nodiscard
+raylib.GetFrameTime = function()
+  return raylib_c.GetFrameTime()
+end
+
+--- Get elapsed time in seconds since InitWindow()
+--- @return number
+--- @nodiscard
+raylib.GetTime = function()
+  return raylib_c.GetTime()
+end
+
+--- Get current FPS
+--- @return integer
+--- @nodiscard
+raylib.GetFPS = function()
+  return raylib_c.GetFPS()
 end
 
 ----------------------------------------------------------------------------------------------------
